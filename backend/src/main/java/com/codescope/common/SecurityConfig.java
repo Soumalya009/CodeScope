@@ -16,13 +16,13 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-                // No login cookies yet. We revisit this when we add refresh tokens.
+                // The only cookie is SameSite=Strict, so other sites cannot send it.
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/v3/api-docs/**",
                                 "/swagger-ui.html", "/swagger-ui/**",
-                                "/api/auth/register", "/api/auth/login").permitAll()
+                                "/api/auth/register", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(org.springframework.security.config.Customizer.withDefaults()))
                 .exceptionHandling(e -> e.authenticationEntryPoint(
@@ -35,4 +35,5 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 }
+
 

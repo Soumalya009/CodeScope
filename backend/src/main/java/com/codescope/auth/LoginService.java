@@ -28,7 +28,7 @@ public class LoginService {
         this.dummyHash = passwords.encode("placeholder-password");
     }
 
-    public String login(LoginRequest request) {
+    public User authenticate(LoginRequest request) {
         User user = users.findByEmail(request.email().trim().toLowerCase(Locale.ROOT))
                 .orElse(null);
         // Always check a hash, so timing does not reveal whether the email exists.
@@ -38,6 +38,10 @@ public class LoginService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
                     "Invalid email or password.");
         }
+        return user;
+    }
+
+    public String accessToken(User user) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("codescope")
@@ -50,3 +54,4 @@ public class LoginService {
         return jwt.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 }
+

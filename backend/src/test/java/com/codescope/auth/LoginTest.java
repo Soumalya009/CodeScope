@@ -58,4 +58,27 @@ class LoginTest {
         mvc.perform(get("/api/users/me").header("Authorization", "Bearer fake.token.value"))
                 .andExpect(status().isUnauthorized());
     }
+
+    private jakarta.servlet.http.Cookie refreshCookie() throws Exception {
+        return login("long-password-1").andReturn().getResponse().getCookie("refresh_token");
+    }
+
+    @Test
+    void oldRefreshTokenCannotBeReused() throws Exception {
+        var first = refreshCookie();
+        var second = mvc.perform(post("/api/auth/refresh").cookie(first))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getCookie("refresh_token");
+
+        mvc.perform(post("/api/auth/refresh").cookie(first)).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/auth/refresh").cookie(second)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void logoutEndsTheSession() throws Exception {
+        var cookie = refreshCookie();
+
+        mvc.perform(post("/api/auth/logout").cookie(cookie)).andExpect(status().isNoContent());
+        mvc.perform(post("/api/auth/refresh").cookie(cookie)).andExpect(status().isUnauthorized());
+    }
 }
