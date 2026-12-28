@@ -15,3 +15,7 @@
 - [ ] Edit profile
 - [ ] Audit logging
 - [ ] Rate limit on registration
+
+## Phase 4: Frontend and authentication - core done
+- [ ] Shared API client that attaches and renews the access token (start of Phase 5)
+- [ ] shadcn/ui components and icons
