@@ -4,14 +4,12 @@ import { afterEach, expect, test, vi } from 'vitest'
 import App from './App'
 
 // Pretend nobody is logged in; no real backend is needed.
-vi.mock('axios', () => ({
-  default: {
-    post: vi.fn(() => Promise.reject(new Error('no session'))),
-    get: vi.fn(),
-    isAxiosError: () => false,
-  },
+vi.mock('./lib/api', () => ({
+  SESSION_EXPIRED: 'codescope:session-expired',
+  api: { get: vi.fn(), post: vi.fn() },
+  refreshSession: vi.fn(() => Promise.resolve(false)),
+  setAccessToken: vi.fn(),
 }))
-
 afterEach(cleanup)
 
 function open(path: string) {
@@ -38,3 +36,4 @@ test('registration requires a long enough password', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Register' }))
   expect(await screen.findByText('Use at least 8 characters')).toBeTruthy()
 })
+
