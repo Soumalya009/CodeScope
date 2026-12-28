@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
+import RepositoryList from './RepositoryList'
 
 export default function GithubCard() {
   const [login, setLogin] = useState<string | null>(null)
@@ -39,6 +40,7 @@ export default function GithubCard() {
       ) : login ? (
         <>
           <p className="mt-2 text-slate-400">Connected as {login}</p>
+          <RepositoryList />
           <button onClick={disconnect} className="mt-4 rounded-md border border-slate-700 px-4 py-2">
             Disconnect
           </button>
@@ -52,3 +54,4 @@ export default function GithubCard() {
     </section>
   )
 }
+

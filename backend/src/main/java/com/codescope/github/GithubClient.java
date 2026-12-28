@@ -1,7 +1,11 @@
 package com.codescope.github;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -9,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -16,6 +21,24 @@ import org.springframework.web.server.ResponseStatusException;
 class GithubClient {
 
     record Tokens(String access, String refresh, Instant expiresAt) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Repo(long id, @JsonProperty("full_name") String fullName,
+                @JsonProperty("private") boolean isPrivate,
+                @JsonProperty("default_branch") String defaultBranch, String language) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Installation(long id) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Installations(List<Installation> installations) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Repos(List<Repo> repositories) {
     }
 
     private final RestClient http;
@@ -34,9 +57,20 @@ class GithubClient {
 
     Tokens exchange(String code) {
         var form = new LinkedMultiValueMap<String, String>();
+        form.add("code", code);
+        return requestTokens(form);
+    }
+
+    Tokens refresh(String refreshToken) {
+        var form = new LinkedMultiValueMap<String, String>();
+        form.add("grant_type", "refresh_token");
+        form.add("refresh_token", refreshToken);
+        return requestTokens(form);
+    }
+
+    private Tokens requestTokens(MultiValueMap<String, String> form) {
         form.add("client_id", clientId);
         form.add("client_secret", clientSecret);
-        form.add("code", code);
         Map<?, ?> body = http.post().uri("https://github.com/login/oauth/access_token")
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .accept(MediaType.APPLICATION_JSON)
@@ -50,9 +84,31 @@ class GithubClient {
     }
 
     String login(String accessToken) {
-        Map<?, ?> body = http.get().uri("https://api.github.com/user")
+        return (String) get(accessToken, "https://api.github.com/user", Map.class).get("login");
+    }
+
+    List<Repo> repositories(String accessToken) {
+        var result = new ArrayList<Repo>();
+        var found = get(accessToken, "https://api.github.com/user/installations?per_page=100",
+                Installations.class);
+        for (Installation installation : found.installations()) {
+            // At most 1,000 repositories per installation.
+            for (int page = 1; page <= 10; page++) {
+                var repos = get(accessToken, "https://api.github.com/user/installations/"
+                        + installation.id() + "/repositories?per_page=100&page=" + page,
+                        Repos.class).repositories();
+                result.addAll(repos);
+                if (repos.size() < 100) {
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
+    private <T> T get(String accessToken, String url, Class<T> type) {
+        return http.get().uri(url)
                 .header("Authorization", "Bearer " + accessToken)
-                .retrieve().body(Map.class);
-        return (String) body.get("login");
+                .retrieve().body(type);
     }
 }

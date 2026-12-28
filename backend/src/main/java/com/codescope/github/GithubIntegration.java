@@ -36,5 +36,8 @@ public class GithubIntegration {
     }
 
     String getGithubLogin() { return githubLogin; }
+    String getRefreshTokenEnc() { return refreshTokenEnc; }
+    Instant getExpiresAt() { return expiresAt; }
     String getAccessTokenEnc() { return accessTokenEnc; }
 }
+
