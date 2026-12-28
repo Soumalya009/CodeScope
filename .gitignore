@@ -1,0 +1,22 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+# Java
+target/
+*.log
+# Node
+node_modules/
+dist/
+coverage/
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+# IDE and OS
+.idea/
+*.iml
+Thumbs.db
+# Cloned repositories under analysis
+workspace/
