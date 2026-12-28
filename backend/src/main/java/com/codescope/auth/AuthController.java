@@ -23,12 +23,14 @@ public class AuthController {
     private final LoginService logins;
     private final UserRepository users;
     private final RefreshTokenService refreshTokens;
+    private final LoginLimiter limiter;
 
-    public AuthController(AuthService auth, LoginService logins, UserRepository users, RefreshTokenService refreshTokens) {
+    public AuthController(AuthService auth, LoginService logins, UserRepository users, RefreshTokenService refreshTokens, LoginLimiter limiter) {
         this.auth = auth;
         this.logins = logins;
         this.users = users;
         this.refreshTokens = refreshTokens;
+        this.limiter = limiter;
     }
 
     @PostMapping("/auth/register")
@@ -38,8 +40,19 @@ public class AuthController {
     }
 
     @PostMapping("/auth/login")
-    public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest request) {
-        User user = logins.authenticate(request);
+    public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest request,
+            jakarta.servlet.http.HttpServletRequest http) {
+        String key = request.email().trim().toLowerCase(java.util.Locale.ROOT)
+                + "|" + http.getRemoteAddr();
+        limiter.check(key);
+        User user;
+        try {
+            user = logins.authenticate(request);
+        } catch (ResponseStatusException e) {
+            limiter.fail(key);
+            throw e;
+        }
+        limiter.reset(key);
         return session(user, refreshTokens.issue(user.getId()));
     }
 
@@ -79,4 +92,5 @@ public class AuthController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 }
+
 

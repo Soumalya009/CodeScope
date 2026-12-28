@@ -81,4 +81,17 @@ class LoginTest {
         mvc.perform(post("/api/auth/logout").cookie(cookie)).andExpect(status().isNoContent());
         mvc.perform(post("/api/auth/refresh").cookie(cookie)).andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void repeatedFailuresAreBlocked() throws Exception {
+        String body = """
+                {"email":"limit-test@example.com","password":"wrong-password"}
+                """;
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isUnauthorized());
+        }
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isTooManyRequests());
+    }
 }
