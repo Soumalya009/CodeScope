@@ -24,6 +24,7 @@ public class SecurityConfig {
                                 "/swagger-ui.html", "/swagger-ui/**",
                                 "/api/auth/register", "/api/auth/login").permitAll()
                         .anyRequest().authenticated())
+                .oauth2ResourceServer(o -> o.jwt(org.springframework.security.config.Customizer.withDefaults()))
                 .exceptionHandling(e -> e.authenticationEntryPoint(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .build();
@@ -34,3 +35,4 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 }
+
