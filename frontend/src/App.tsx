@@ -1,11 +1,17 @@
 import { Navigate, Route, Routes } from 'react-router'
-import HomePage from './features/home/HomePage'
+import { AuthProvider } from './features/auth/AuthContext'
+import AuthPage from './features/auth/AuthPage'
+import DashboardPage from './features/dashboard/DashboardPage'
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+        <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AuthProvider>
   )
 }
