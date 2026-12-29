@@ -51,3 +51,7 @@
 ## Phase 10: Risk - heuristic done
 - [ ] Machine-learning experiment (needs labelled data)
 - [ ] Complexity, defect history and test coverage factors
+
+## Phase 11: Test recommendations - core done
+- [ ] Semantic similarity with Sentence Transformers (uses the AI service)
+- [ ] Copy a command that runs the recommended tests

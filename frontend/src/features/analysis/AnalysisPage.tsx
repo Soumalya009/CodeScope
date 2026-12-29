@@ -5,6 +5,7 @@ import { short } from '../github/graphModel'
 import ImpactGraph from '../github/ImpactGraph'
 import type { Summary } from './HistoryPage'
 import RiskCard from './RiskCard'
+import TestsCard from './TestsCard'
 
 type Detail = {
   summary: Summary
@@ -38,6 +39,7 @@ export default function AnalysisPage() {
             {detail.summary.baseSha.slice(0, 7)} to {detail.summary.targetSha.slice(0, 7)}
           </p>
           <RiskCard id={id!} />
+          <TestsCard id={id!} />
           <h2 className="mt-6 font-semibold">Changed methods ({detail.changedMethods.length})</h2>
           {detail.changedMethods.map((m) => <p key={m} className="break-all text-sm">{m}</p>)}
           {impacts.length > 0 && <ImpactGraph impacts={impacts} />}
@@ -59,4 +61,5 @@ export default function AnalysisPage() {
     </main>
   )
 }
+
 
