@@ -41,3 +41,9 @@
 - [ ] Class and package level views, circular dependency report
 - [ ] Store the graph in the database
 - [ ] Make graph arrows easier to see
+
+## Phase 9: Impact analysis - core done
+- [ ] Separate impact, graph and history endpoints
+- [ ] Run analyses in the background with progress
+- [ ] Delete old analyses
+- [ ] Recommend tests (Phase 11)
