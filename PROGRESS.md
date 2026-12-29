@@ -24,3 +24,8 @@
 - [ ] Pull request metadata
 - [ ] Webhooks (need a public address or relay)
 - [ ] Keep connect 'state' in the database (now in memory)
+
+## Phase 6: Commit comparison - core done
+- [ ] Side-by-side diff view
+- [ ] Commit detail endpoints
+- [ ] Clean up old repository copies

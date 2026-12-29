@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import { useAuth } from '../auth/AuthContext'
+import CompareView from './CompareView'
 
 type Repo = { fullName: string; defaultBranch: string }
 type Commit = { sha: string; commit: { message: string; author: { name: string; date: string } } }
@@ -14,6 +15,8 @@ export default function RepositoryPage() {
   const [branch, setBranch] = useState('')
   const [commits, setCommits] = useState<Commit[] | null>(null)
   const [error, setError] = useState('')
+  const [base, setBase] = useState('')
+  const [target, setTarget] = useState('')
 
   useEffect(() => {
     if (!user) return
@@ -51,15 +54,25 @@ export default function RepositoryPage() {
       <label className="mt-4 block text-sm">
         Branch
         <select value={branch}
-          onChange={(e) => { setCommits(null); setBranch(e.target.value) }}
+          onChange={(e) => { setCommits(null); setBase(''); setTarget(''); setBranch(e.target.value) }}
           className="ml-2 rounded-md border border-slate-700 bg-slate-900 px-3 py-1">
           {branches.map((b) => <option key={b.name}>{b.name}</option>)}
         </select>
       </label>
       {!commits && !error && <p className="mt-4 text-slate-400">Loading commits...</p>}
+      <p className="mt-4 text-sm text-slate-400">Pick an Old and a New commit, then compare.</p>
+      {base && target && base !== target && (
+        <CompareView key={base + target} id={id!} base={base} target={target} />
+      )}
       <ul className="mt-4 space-y-2">
         {commits?.map((c) => (
           <li key={c.sha} className="rounded-md border border-slate-800 bg-slate-900 p-3">
+            <div className="float-right space-x-3 text-sm">
+              <label><input type="radio" name="base" checked={base === c.sha}
+                onChange={() => setBase(c.sha)} /> Old</label>
+              <label><input type="radio" name="target" checked={target === c.sha}
+                onChange={() => setTarget(c.sha)} /> New</label>
+            </div>
             <p>{c.commit.message.split('\n')[0]}</p>
             <p className="text-sm text-slate-400">
               <code>{c.sha.slice(0, 7)}</code> - {c.commit.author.name} -{' '}
@@ -71,3 +84,4 @@ export default function RepositoryPage() {
     </main>
   )
 }
+
