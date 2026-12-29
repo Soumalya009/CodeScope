@@ -22,6 +22,14 @@ public class GitWorkspace {
         this.root = Path.of(directory).toAbsolutePath().normalize();
     }
 
+    public synchronized void delete(UUID id) {
+        try {
+            FileUtils.delete(root.resolve(id + ".git").toFile(),
+                    FileUtils.RECURSIVE | FileUtils.SKIP_MISSING | FileUtils.RETRY);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
     // The folder name is our own UUID, so user input never becomes a file path.
     public synchronized Repository sync(UUID id, String fullName, String token)
             throws IOException, GitAPIException {
@@ -45,3 +53,4 @@ public class GitWorkspace {
         return new FileRepositoryBuilder().setGitDir(dir).setMustExist(true).build();
     }
 }
+

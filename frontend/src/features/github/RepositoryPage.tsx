@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import { useAuth } from '../auth/AuthContext'
 import CompareView from './CompareView'
+import RemoveRepository from './RemoveRepository'
 
 type Repo = { fullName: string; defaultBranch: string }
 type Commit = { sha: string; commit: { message: string; author: { name: string; date: string } } }
@@ -50,6 +51,7 @@ export default function RepositoryPage() {
     <main className="max-w-3xl p-8">
       <Link to="/" className="text-blue-400">Back to dashboard</Link>
       <h1 className="mt-4 text-2xl font-semibold text-cyan-400">{repo?.fullName ?? 'Repository'}</h1>
+      <RemoveRepository id={id!} />
       {error && <p role="alert" className="mt-4 text-red-400">{error}</p>}
       <label className="mt-4 block text-sm">
         Branch
@@ -84,4 +86,5 @@ export default function RepositoryPage() {
     </main>
   )
 }
+
 

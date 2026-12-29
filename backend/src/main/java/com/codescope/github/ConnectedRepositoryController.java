@@ -1,5 +1,6 @@
 package com.codescope.github;
 
+import com.codescope.diff.GitWorkspace;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
@@ -26,9 +27,11 @@ class ConnectedRepositoryController {
     private final ConnectedRepositoryStore store;
     private final GithubTokenService tokens;
     private final GithubClient github;
+    private final GitWorkspace workspace;
 
     ConnectedRepositoryController(ConnectedRepositoryStore store, GithubTokenService tokens,
-                                  GithubClient github) {
+                                  GithubClient github, GitWorkspace workspace) {
+        this.workspace = workspace;
         this.store = store;
         this.tokens = tokens;
         this.github = github;
@@ -61,6 +64,7 @@ class ConnectedRepositoryController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void remove(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         store.delete(owned(jwt, id));
+        workspace.delete(id);
     }
 
     @GetMapping("/{id}/branches")
@@ -94,3 +98,4 @@ class ConnectedRepositoryController {
         return UUID.fromString(jwt.getSubject());
     }
 }
+
