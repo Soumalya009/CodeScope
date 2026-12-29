@@ -1,8 +1,10 @@
 package com.codescope.parsing;
 
+import com.codescope.graph.DependencyGraph;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import org.eclipse.jgit.lib.FileMode;
 import org.eclipse.jgit.lib.ObjectId;
@@ -14,16 +16,15 @@ import org.springframework.stereotype.Service;
 @Service
 public class CallerService {
 
-    public record MethodCallers(String method, List<String> callers) {
-    }
-
-    public record Report(List<MethodCallers> methods, int unresolved, int skippedFiles) {
+    public record Report(List<DependencyGraph.Impact> impacts, int unresolved, int skippedFiles) {
     }
 
     private final CallExtractor extractor;
+    private final DependencyGraph graph;
 
-    public CallerService(CallExtractor extractor) {
+    public CallerService(CallExtractor extractor, DependencyGraph graph) {
         this.extractor = extractor;
+        this.graph = graph;
     }
 
     public Report report(Repository repo, String target,
@@ -47,24 +48,16 @@ public class CallerService {
                 sources.add(new String(loader.getBytes(), StandardCharsets.UTF_8));
             }
         }
-        var graph = extractor.extract(sources);
-        var result = new ArrayList<MethodCallers>();
+        var extracted = extractor.extract(sources);
+        var keys = new LinkedHashSet<String>();
         for (var file : changed) {
             for (var method : file.methods()) {
-                if (method.changeType().equals("DELETED")) {
-                    continue;
-                }
-                String key = method.type() + "#" + method.signature();
-                var callers = graph.calls().stream()
-                        .filter(c -> c.callee().equals(key) && !c.caller().equals(key))
-                        .map(CallExtractor.Call::caller)
-                        .sorted()
-                        .toList();
-                if (!callers.isEmpty()) {
-                    result.add(new MethodCallers(key, callers));
+                if (!method.changeType().equals("DELETED")) {
+                    keys.add(method.type() + "#" + method.signature());
                 }
             }
         }
-        return new Report(result, graph.unresolved(), skipped + graph.skippedFiles());
+        return new Report(graph.dependents(extracted.calls(), keys, 5),
+                extracted.unresolved(), skipped + extracted.skippedFiles());
     }
 }
