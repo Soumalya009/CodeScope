@@ -53,6 +53,7 @@ public class AuthController {
             throw e;
         }
         limiter.reset(key);
+        http.setAttribute("auditUser", user.getId());
         return session(user, refreshTokens.issue(user.getId()));
     }
 
@@ -92,5 +93,6 @@ public class AuthController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 }
+
 
 

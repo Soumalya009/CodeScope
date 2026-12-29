@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
+import AuditLog from './AuditLog'
 
 type Stats = { users: number; repositories: number; analyses: number; github_connections: number }
 type Users = {
@@ -66,6 +67,8 @@ export default function AdminPage() {
           <button disabled={page + 1 >= users.page.totalPages} onClick={() => setPage(page + 1)}>Next</button>
         </div>
       )}
+      <AuditLog />
     </main>
   )
 }
+

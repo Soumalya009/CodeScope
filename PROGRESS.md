@@ -61,3 +61,11 @@
 - [ ] Separate commit details, diff, graph, risk and test pages
 - [ ] shadcn/ui components
 - [ ] Better mobile layout
+
+## Phase 13: Security and reliability
+- [x] Audit log and request limits
+- [ ] Record the user on logout
+- [ ] Keep request limits across restarts
+- [ ] Clean up repository copies
+- [ ] End-to-end test with Playwright
+- [ ] Analyse once per comparison
