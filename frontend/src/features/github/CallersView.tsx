@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
+import ImpactGraph from './ImpactGraph'
 
 type Impact = { method: string; distance: number; path: string[] }
 type Report = { impacts: Impact[]; unresolved: number; skippedFiles: number }
@@ -30,6 +31,7 @@ export default function CallersView({ id, base, target }: { id: string; base: st
       <h2 className="font-semibold text-cyan-400">Impact of this change</h2>
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!report && !error && <p className="text-slate-400">Analysing impact...</p>}
+      {report && report.impacts.length > 0 && <ImpactGraph impacts={report.impacts} />}
       {report && groups.map((group) => (
         <div key={group.title} className="mt-3">
           <h3 className="font-semibold">{group.title} ({group.items.length})</h3>
@@ -50,3 +52,4 @@ export default function CallersView({ id, base, target }: { id: string; base: st
     </div>
   )
 }
+

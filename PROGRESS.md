@@ -35,3 +35,9 @@
 - [ ] Method references
 - [ ] Reduce unresolved calls and label link confidence
 - [ ] Fetch and analyse once per comparison, not once per panel
+
+## Phase 8: Dependency graph - core done
+- [ ] Link interfaces to their implementations
+- [ ] Class and package level views, circular dependency report
+- [ ] Store the graph in the database
+- [ ] Make graph arrows easier to see
