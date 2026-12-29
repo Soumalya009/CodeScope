@@ -47,3 +47,7 @@
 - [ ] Run analyses in the background with progress
 - [ ] Delete old analyses
 - [ ] Recommend tests (Phase 11)
+
+## Phase 10: Risk - heuristic done
+- [ ] Machine-learning experiment (needs labelled data)
+- [ ] Complexity, defect history and test coverage factors
