@@ -10,8 +10,12 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/repositories/{id}")
 class CompareController {
+
+    record Overview(List<DiffService.FileChange> files,
+                    List<ChangedMethodService.FileMethods> methods,
+                    CallerService.Report impact) {
+    }
 
     private final RepositorySession session;
     private final DiffService diffs;
@@ -26,30 +30,13 @@ class CompareController {
         this.callers = callers;
     }
 
-    @GetMapping("/compare")
-    List<DiffService.FileChange> compare(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+    @GetMapping("/api/repositories/{id}/overview")
+    Overview overview(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
             @RequestParam String base, @RequestParam String target) {
-        return session.open(user(jwt), id, base, target,
-                (repo, name) -> diffs.compare(repo, base, target));
-    }
-
-    @GetMapping("/changed-methods")
-    List<ChangedMethodService.FileMethods> changedMethods(@AuthenticationPrincipal Jwt jwt,
-            @PathVariable UUID id, @RequestParam String base, @RequestParam String target) {
-        return session.open(user(jwt), id, base, target, (repo, name) ->
-                methods.analyse(repo, base, target, diffs.compare(repo, base, target)));
-    }
-
-    @GetMapping("/callers")
-    CallerService.Report callers(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
-            @RequestParam String base, @RequestParam String target) {
-        return session.open(user(jwt), id, base, target, (repo, name) -> {
-            var changed = methods.analyse(repo, base, target, diffs.compare(repo, base, target));
-            return callers.report(repo, target, changed);
+        return session.open(UUID.fromString(jwt.getSubject()), id, base, target, (repo, name) -> {
+            var files = diffs.compare(repo, base, target);
+            var changed = methods.analyse(repo, base, target, files);
+            return new Overview(files, changed, callers.report(repo, target, changed));
         });
-    }
-
-    private static UUID user(Jwt jwt) {
-        return UUID.fromString(jwt.getSubject());
     }
 }

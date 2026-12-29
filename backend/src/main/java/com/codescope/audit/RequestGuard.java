@@ -36,9 +36,7 @@ public class RequestGuard implements HandlerInterceptor {
 
     private static final Set<String> HEAVY = Set.of(
             "POST /api/analysis",
-            "GET /api/repositories/{id}/compare",
-            "GET /api/repositories/{id}/changed-methods",
-            "GET /api/repositories/{id}/callers");
+            "GET /api/repositories/{id}/overview");
 
     private record Window(int count, Instant ends) {
     }
@@ -120,3 +118,4 @@ public class RequestGuard implements HandlerInterceptor {
         return null;
     }
 }
+

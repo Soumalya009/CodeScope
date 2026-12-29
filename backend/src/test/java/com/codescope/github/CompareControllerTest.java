@@ -20,7 +20,7 @@ class CompareControllerTest {
     private final String sha = "a".repeat(40);
 
     private void expect(String base, int code) throws Exception {
-        mvc.perform(get("/api/repositories/" + UUID.randomUUID() + "/compare")
+        mvc.perform(get("/api/repositories/" + UUID.randomUUID() + "/overview")
                 .with(jwt().jwt(j -> j.subject(UUID.randomUUID().toString())))
                 .param("base", base).param("target", sha))
                 .andExpect(status().is(code));
