@@ -19,3 +19,8 @@
 ## Phase 4: Frontend and authentication - core done
 - [ ] Shared API client that attaches and renews the access token (start of Phase 5)
 - [ ] shadcn/ui components and icons
+
+## Phase 5: GitHub - core done
+- [ ] Pull request metadata
+- [ ] Webhooks (need a public address or relay)
+- [ ] Keep connect 'state' in the database (now in memory)
