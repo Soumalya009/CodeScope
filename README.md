@@ -73,3 +73,11 @@ AI service setup, inside `ai-service`: `py -3.13 -m venv .venv`, then
 ## Progress
 
 See [PROGRESS.md](PROGRESS.md) and [design decisions](docs/adr/0001-core-choices.md).
+
+## Release build
+
+Run `powershell -ExecutionPolicy Bypass -File .\scripts\build-release.ps1`, then from `backend`:
+
+    java -Xmx512m -jar target\codescope-backend-0.0.1-SNAPSHOT.jar --app.github.redirect-uri=http://localhost:8080/github/callback
+
+Add that callback URL to the GitHub App, then open http://localhost:8080.
