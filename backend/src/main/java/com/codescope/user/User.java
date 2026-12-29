@@ -45,9 +45,13 @@ public class User {
         this.displayName = displayName;
     }
 
+    public void rename(String name) { this.displayName = name; }
+    public void changePasswordHash(String hash) { this.passwordHash = hash; }
+
     public UUID getId() { return id; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public String getDisplayName() { return displayName; }
     public Role getRole() { return role; }
 }
+
