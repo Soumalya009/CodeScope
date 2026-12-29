@@ -29,3 +29,9 @@
 - [ ] Side-by-side diff view
 - [ ] Commit detail endpoints
 - [ ] Clean up old repository copies
+
+## Phase 7: Java analysis - core done
+- [ ] Field, inheritance and annotation dependencies
+- [ ] Method references
+- [ ] Reduce unresolved calls and label link confidence
+- [ ] Fetch and analyse once per comparison, not once per panel

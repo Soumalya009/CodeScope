@@ -2,6 +2,7 @@ package com.codescope.github;
 
 import com.codescope.diff.DiffService;
 import com.codescope.diff.GitWorkspace;
+import com.codescope.parsing.CallerService;
 import com.codescope.parsing.ChangedMethodService;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -30,16 +31,18 @@ class CompareController {
     private final GitWorkspace workspace;
     private final DiffService diffs;
     private final ChangedMethodService methods;
+    private final CallerService callers;
 
     CompareController(ConnectedRepositoryStore store, GithubTokenService tokens,
                       GithubClient github, GitWorkspace workspace, DiffService diffs,
-                      ChangedMethodService methods) {
+                      ChangedMethodService methods, CallerService callers) {
         this.store = store;
         this.tokens = tokens;
         this.github = github;
         this.workspace = workspace;
         this.diffs = diffs;
         this.methods = methods;
+        this.callers = callers;
     }
 
     @GetMapping("/api/repositories/{id}/compare")
@@ -57,6 +60,16 @@ class CompareController {
         });
     }
 
+    @GetMapping("/api/repositories/{id}/callers")
+    CallerService.Report callers(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+            @RequestParam String base, @RequestParam String target) {
+        return withRepository(jwt, id, base, target, repo -> {
+            var files = diffs.compare(repo, base, target);
+            var changed = methods.analyse(repo, base, target, files);
+            return callers.report(repo, target, changed);
+        });
+    }
+
     private <T> T withRepository(Jwt jwt, UUID id, String base, String target, Task<T> task) {
         if (!base.matches("[0-9a-f]{40}") || !target.matches("[0-9a-f]{40}")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid commit ID.");
@@ -71,7 +84,7 @@ class CompareController {
             if (github.sizeKb(token, saved.getFullName()) > 100_000) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Repository is too large.");
             }
-            try (Repository repo = workspace.sync(saved.getId(), saved.getFullName(), token)) {
+            try (Repository repo = workspace.sync(saved.getId(), saved.getFullName(),token)) {
                 return task.run(repo);
             }
         } catch (MissingObjectException e) {

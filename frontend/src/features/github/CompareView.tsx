@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api } from '../../lib/api'
 import PatchView from './PatchView'
+import CallersView from './CallersView'
 
 type FileChange = {
   changeType: string; path: string; oldPath: string | null
@@ -69,6 +70,7 @@ export default function CompareView({ id, base, target }: { id: string; base: st
           ))}
         </div>
       )}
+      {files && <CallersView id={id} base={base} target={target} />}
       <h2 className="mt-4 font-semibold">Files</h2>
       {files?.map((f) => (
         <details key={f.path} className="mt-2 rounded-md border border-slate-800 bg-slate-900">
@@ -86,4 +88,5 @@ export default function CompareView({ id, base, target }: { id: string; base: st
     </section>
   )
 }
+
 
