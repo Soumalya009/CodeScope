@@ -55,3 +55,9 @@
 ## Phase 11: Test recommendations - core done
 - [ ] Semantic similarity with Sentence Transformers (uses the AI service)
 - [ ] Copy a command that runs the recommended tests
+
+## Phase 12: Dashboard and design - core done
+- [ ] Profile, Settings, GitHub integration and Admin pages
+- [ ] Separate commit details, diff, graph, risk and test pages
+- [ ] shadcn/ui components
+- [ ] Better mobile layout

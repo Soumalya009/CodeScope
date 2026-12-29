@@ -1,29 +1,31 @@
 import { Navigate, Route, Routes } from 'react-router'
-import { AuthProvider } from './features/auth/AuthContext'
-import AuthPage from './features/auth/AuthPage'
-import DashboardPage from './features/dashboard/DashboardPage'
 import AnalysisPage from './features/analysis/AnalysisPage'
 import HistoryPage from './features/analysis/HistoryPage'
+import { AuthProvider } from './features/auth/AuthContext'
+import AuthPage from './features/auth/AuthPage'
 import RequireAuth from './features/auth/RequireAuth'
-import RepositoryPage from './features/github/RepositoryPage'
+import DashboardPage from './features/dashboard/DashboardPage'
 import GithubCallbackPage from './features/github/GithubCallbackPage'
+import RepositoriesPage from './features/github/RepositoriesPage'
+import RepositoryPage from './features/github/RepositoryPage'
+import AppLayout from './features/layout/AppLayout'
 
 export default function App() {
   return (
     <AuthProvider>
       <Routes>
-        <Route path="/" element={<DashboardPage />} />
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />
         <Route path="/github/callback" element={<GithubCallbackPage />} />
-        <Route path="/repositories/:id" element={<RepositoryPage />} />
-        <Route path="/history" element={<RequireAuth><HistoryPage /></RequireAuth>} />
-        <Route path="/analysis/:id" element={<RequireAuth><AnalysisPage /></RequireAuth>} />
+        <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/repositories" element={<RepositoriesPage />} />
+          <Route path="/repositories/:id" element={<RepositoryPage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/analysis/:id" element={<AnalysisPage />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AuthProvider>
   )
 }
-
-
-
