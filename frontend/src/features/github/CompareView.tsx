@@ -7,8 +7,14 @@ type FileChange = {
   additions: number; deletions: number; patch: string | null; patchOmitted: boolean
 }
 
+type FileMethods = {
+  path: string; parsed: boolean
+  methods: { changeType: string; type: string; signature: string }[]
+}
+
 export default function CompareView({ id, base, target }: { id: string; base: string; target: string }) {
   const [files, setFiles] = useState<FileChange[] | null>(null)
+  const [methods, setMethods] = useState<FileMethods[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -21,6 +27,10 @@ export default function CompareView({ id, base, target }: { id: string; base: st
         params: { base, target }, timeout: 120000,
       })
       setFiles(res.data)
+      const found = await api.get<FileMethods[]>(`/api/repositories/${id}/changed-methods`, {
+        params: { base, target }, timeout: 120000,
+      })
+      setMethods(found.data)
     } catch {
       setError('Could not compare these commits.')
     } finally {
@@ -42,6 +52,24 @@ export default function CompareView({ id, base, target }: { id: string; base: st
           <span className="text-red-400">-{files.reduce((n, f) => n + f.deletions, 0)}</span>
         </p>
       )}
+      {methods && (
+        <div className="mt-3 rounded-md border border-slate-800 bg-slate-900 p-3 text-sm">
+          <h2 className="font-semibold text-cyan-400">Changed Java methods</h2>
+          {methods.length === 0 && <p className="text-slate-400">No Java methods changed.</p>}
+          {methods.map((file) => (
+            <div key={file.path} className="mt-2">
+              <p className="break-all text-slate-400">{file.path}</p>
+              {!file.parsed && <p className="text-red-400">Could not read this file.</p>}
+              {file.methods.map((m) => (
+                <p key={m.type + m.signature} className="break-all">
+                  <span className="text-blue-400">{m.changeType}</span> {m.type}.{m.signature}
+                </p>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+      <h2 className="mt-4 font-semibold">Files</h2>
       {files?.map((f) => (
         <details key={f.path} className="mt-2 rounded-md border border-slate-800 bg-slate-900">
           <summary className="cursor-pointer p-3 text-sm">
@@ -58,3 +86,4 @@ export default function CompareView({ id, base, target }: { id: string; base: st
     </section>
   )
 }
+

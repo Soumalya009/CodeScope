@@ -2,6 +2,7 @@ package com.codescope.github;
 
 import com.codescope.diff.DiffService;
 import com.codescope.diff.GitWorkspace;
+import com.codescope.parsing.ChangedMethodService;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -19,37 +20,59 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 class CompareController {
 
+    private interface Task<T> {
+        T run(Repository repo) throws IOException;
+    }
+
     private final ConnectedRepositoryStore store;
     private final GithubTokenService tokens;
     private final GithubClient github;
     private final GitWorkspace workspace;
     private final DiffService diffs;
+    private final ChangedMethodService methods;
 
     CompareController(ConnectedRepositoryStore store, GithubTokenService tokens,
-                      GithubClient github, GitWorkspace workspace, DiffService diffs) {
+                      GithubClient github, GitWorkspace workspace, DiffService diffs,
+                      ChangedMethodService methods) {
         this.store = store;
         this.tokens = tokens;
         this.github = github;
         this.workspace = workspace;
         this.diffs = diffs;
+        this.methods = methods;
     }
 
     @GetMapping("/api/repositories/{id}/compare")
     List<DiffService.FileChange> compare(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
             @RequestParam String base, @RequestParam String target) {
+        return withRepository(jwt, id, base, target, repo -> diffs.compare(repo, base, target));
+    }
+
+    @GetMapping("/api/repositories/{id}/changed-methods")
+    List<ChangedMethodService.FileMethods> changedMethods(@AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID id, @RequestParam String base, @RequestParam String target) {
+        return withRepository(jwt, id, base, target, repo -> {
+            var files = diffs.compare(repo, base, target);
+            return methods.analyse(repo, base, target, files);
+        });
+    }
+
+    private <T> T withRepository(Jwt jwt, UUID id, String base, String target, Task<T> task) {
         if (!base.matches("[0-9a-f]{40}") || !target.matches("[0-9a-f]{40}")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid commit ID.");
         }
         UUID user = UUID.fromString(jwt.getSubject());
-        var saved = store.findByIdAndUserId(id, user)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        ConnectedRepository saved = store.findByIdAndUserId(id, user).orElse(null);
+        if (saved == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
         try {
             String token = tokens.accessToken(user);
             if (github.sizeKb(token, saved.getFullName()) > 100_000) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Repository is too large.");
             }
             try (Repository repo = workspace.sync(saved.getId(), saved.getFullName(), token)) {
-                return diffs.compare(repo, base, target);
+                return task.run(repo);
             }
         } catch (MissingObjectException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Commit not found.", e);
