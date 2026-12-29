@@ -20,3 +20,5 @@ __pycache__/
 Thumbs.db
 # Cloned repositories under analysis
 workspace/
+test-results/
+playwright-report/
