@@ -136,10 +136,15 @@ class GithubClient {
                 .header("Authorization", "Bearer " + accessToken)
                 .retrieve().body(Commit[].class));
     }
+    long sizeKb(String accessToken, String fullName) {
+        var body = get(accessToken, "https://api.github.com/repos/" + fullName, Map.class);
+        return ((Number) body.get("size")).longValue();
+    }
     private <T> T get(String accessToken, String url, Class<T> type) {
         return http.get().uri(url)
                 .header("Authorization", "Bearer " + accessToken)
                 .retrieve().body(type);
     }
 }
+
 
