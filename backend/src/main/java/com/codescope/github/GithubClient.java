@@ -106,9 +106,40 @@ class GithubClient {
         return result;
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Branch(String name) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Author(String name, Instant date) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Detail(String message, Author author) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Commit(String sha, Detail commit) {
+    }
+
+    List<Branch> branches(String accessToken, String fullName) {
+        return List.of(http.get()
+                .uri("https://api.github.com/repos/" + fullName + "/branches?per_page=100")
+                .header("Authorization", "Bearer " + accessToken)
+                .retrieve().body(Branch[].class));
+    }
+
+    List<Commit> commits(String accessToken, String fullName, String branch, int page) {
+        return List.of(http.get()
+                .uri("https://api.github.com/repos/" + fullName
+                        + "/commits?sha={branch}&per_page=20&page={page}", branch, page)
+                .header("Authorization", "Bearer " + accessToken)
+                .retrieve().body(Commit[].class));
+    }
     private <T> T get(String accessToken, String url, Class<T> type) {
         return http.get().uri(url)
                 .header("Authorization", "Bearer " + accessToken)
                 .retrieve().body(type);
     }
 }
+
