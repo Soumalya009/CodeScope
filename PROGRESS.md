@@ -12,7 +12,7 @@
 ## Phase 2: Backend and database - done
 
 ## Phase 3: Authentication - core done
-- [ ] Edit profile
+- [x] Edit profile
 - [ ] Audit logging
 - [ ] Rate limit on registration
 
@@ -57,7 +57,7 @@
 - [ ] Copy a command that runs the recommended tests
 
 ## Phase 12: Dashboard and design - core done
-- [ ] Profile, Settings, GitHub integration and Admin pages
+- [ ] Settings, GitHub integration and Commit details pages
 - [ ] Separate commit details, diff, graph, risk and test pages
 - [ ] shadcn/ui components
 - [ ] Better mobile layout
