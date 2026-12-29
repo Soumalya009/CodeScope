@@ -16,7 +16,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class CallerService {
 
-    public record Report(List<DependencyGraph.Impact> impacts, int unresolved, int skippedFiles) {
+    public record Report(List<DependencyGraph.Impact> impacts, int unresolved, int skippedFiles,
+                         java.util.Set<String> tests) {
     }
 
     private final CallExtractor extractor;
@@ -58,6 +59,7 @@ public class CallerService {
             }
         }
         return new Report(graph.dependents(extracted.calls(), keys, 5),
-                extracted.unresolved(), skipped + extracted.skippedFiles());
+                extracted.unresolved(), skipped + extracted.skippedFiles(), TestCatalog.find(sources));
     }
 }
+

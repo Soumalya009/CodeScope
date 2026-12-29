@@ -7,6 +7,9 @@ import com.codescope.parsing.ChangedMethodService;
 import com.codescope.risk.RiskEngine;
 import com.codescope.risk.RiskPrediction;
 import com.codescope.risk.RiskPredictionRepository;
+import com.codescope.testrec.TestRecommendation;
+import com.codescope.testrec.TestRecommendationRepository;
+import com.codescope.testrec.TestRecommender;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -22,11 +25,15 @@ public class AnalysisService {
     private final RiskEngine riskEngine;
     private final RiskPredictionRepository risks;
     private final TransactionTemplate transaction;
+    private final TestRecommender recommender;
+    private final TestRecommendationRepository recommendations;
 
     public AnalysisService(RepositorySession session, DiffService diffs,
                            ChangedMethodService methods, CallerService callers,
                            ImpactAnalysisRepository analyses, RiskEngine riskEngine,
-                           RiskPredictionRepository risks, TransactionTemplate transaction) {
+                           RiskPredictionRepository risks, TransactionTemplate transaction,
+                           TestRecommender recommender,
+                           TestRecommendationRepository recommendations) {
         this.session = session;
         this.diffs = diffs;
         this.methods = methods;
@@ -35,6 +42,8 @@ public class AnalysisService {
         this.riskEngine = riskEngine;
         this.risks = risks;
         this.transaction = transaction;
+        this.recommender = recommender;
+        this.recommendations = recommendations;
     }
 
     public ImpactAnalysis run(UUID user, UUID repositoryId, String base, String target) {
@@ -49,14 +58,23 @@ public class AnalysisService {
                     .toList();
             var risk = riskEngine.assess(files, changed, report.impacts().stream()
                     .map(i -> new RiskEngine.Reach(i.method(), i.distance())).toList());
-            // Save both or neither.
+            var changedKeys = changed.stream()
+                    .flatMap(file -> file.methods().stream())
+                    .map(m -> m.type() + "#" + m.signature())
+                    .collect(java.util.stream.Collectors.toSet());
+            var tests = recommender.recommend(report.tests(), changedKeys, report.impacts());
+            // Save everything or nothing.
             return transaction.execute(status -> {
                 var saved = analyses.save(new ImpactAnalysis(user, repositoryId, name, base,
                         target, descriptions, ImpactRanker.rank(report.impacts()),
                         report.unresolved(), report.skippedFiles()));
                 risks.save(new RiskPrediction(saved.getId(), risk));
+                for (int i = 0; i < tests.size(); i++) {
+                    recommendations.save(new TestRecommendation(saved.getId(), i, tests.get(i)));
+                }
                 return saved;
             });
         });
     }
 }
+
