@@ -24,7 +24,8 @@ public class SemanticRecommender {
                                                    List<TestRecommender.Suggestion> found) {
         var known = found.stream().map(TestRecommender.Suggestion::method)
                 .collect(Collectors.toSet());
-        var queries = changed.stream().filter(m -> !tests.contains(m) && !m.split("#")[0].matches(".*Tests?"))
+        var queries = changed.stream().filter(m -> !tests.contains(m) && !m.split("#")[0].matches(".*Tests?")
+                        && !m.matches("(?:.*\\.)?(\\w+)#\\1\\(.*"))
                 .sorted().limit(200).map(SemanticRecommender::cut).toList();
         var candidates = tests.stream().filter(t -> !known.contains(t))
                 .sorted().limit(1000).toList();
@@ -47,3 +48,4 @@ public class SemanticRecommender {
         return text.length() <= 2000 ? text : text.substring(0, 2000);
     }
 }
+

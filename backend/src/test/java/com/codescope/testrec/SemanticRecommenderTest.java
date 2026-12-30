@@ -42,4 +42,11 @@ class SemanticRecommenderTest {
 
         verifyNoInteractions(client);
     }
+
+    @Test
+    void ignoresConstructors() {
+        semantic.extend(Set.of("p.ATest#a()"), Set.of("p.Auth#Auth(String)"), List.of());
+
+        verifyNoInteractions(client);
+    }
 }
