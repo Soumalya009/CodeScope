@@ -76,9 +76,62 @@ public class CallExtractor {
                 }
             }
         }
+        linkOverrides(units, calls);
         return new Result(calls, unresolved[0], skipped);
     }
 
+    /** A call to a parent method may run an override, so link parent to child. */
+    private void linkOverrides(List<CompilationUnit> units, Set<Call> calls) {
+        var types = new java.util.HashMap<String, TypeDeclaration<?>>();
+        for (CompilationUnit unit : units) {
+            for (TypeDeclaration<?> type : unit.findAll(TypeDeclaration.class)) {
+                type.getFullyQualifiedName().ifPresent(name -> types.put(name, type));
+            }
+        }
+        types.forEach((name, type) -> {
+            for (var method : type.getMethods()) {
+                if (method.isStatic() || method.isPrivate()) {
+                    continue;
+                }
+                String signature = method.getSignature().asString();
+                var pending = new java.util.ArrayDeque<>(parents(type));
+                var seen = new java.util.HashSet<String>();
+                while (!pending.isEmpty()) {
+                    String parentName = pending.poll();
+                    var parent = types.get(parentName);
+                    if (parent == null || !seen.add(parentName)) {
+                        continue;
+                    }
+                    boolean declares = parent.getMethods().stream().anyMatch(m -> !m.isStatic()
+                            && !m.isPrivate() && m.getSignature().asString().equals(signature));
+                    if (declares) {
+                        calls.add(new Call(parentName + "#" + signature, name + "#" + signature));
+                    } else {
+                        pending.addAll(parents(parent));
+                    }
+                }
+            }
+        });
+    }
+
+    private List<String> parents(TypeDeclaration<?> type) {
+        var declared = new ArrayList<com.github.javaparser.ast.type.ClassOrInterfaceType>();
+        if (type instanceof com.github.javaparser.ast.nodeTypes.NodeWithImplements<?> node) {
+            declared.addAll(node.getImplementedTypes());
+        }
+        if (type instanceof com.github.javaparser.ast.nodeTypes.NodeWithExtends<?> node) {
+            declared.addAll(node.getExtendedTypes());
+        }
+        var names = new ArrayList<String>();
+        for (var parent : declared) {
+            try {
+                names.add(parent.resolve().asReferenceType().getQualifiedName());
+            } catch (RuntimeException | StackOverflowError e) {
+                // Unknown library type: nothing in this project to link to.
+            }
+        }
+        return names;
+    }
     private void add(Set<Call> calls, String caller, int[] unresolved, Supplier<Node> target) {
         try {
             String callee = key(target.get());
@@ -100,3 +153,4 @@ public class CallExtractor {
         return null;
     }
 }
+

@@ -37,7 +37,7 @@
 - [ ] Fetch and analyse once per comparison, not once per panel
 
 ## Phase 8: Dependency graph - core done
-- [ ] Link interfaces to their implementations
+- [x] Link interfaces to their implementations (generic ones not yet)
 - [ ] Class and package level views, circular dependency report
 - [ ] Store the graph in the database
 - [ ] Make graph arrows easier to see
@@ -53,7 +53,7 @@
 - [ ] Complexity, defect history and test coverage factors
 
 ## Phase 11: Test recommendations - core done
-- [ ] Semantic similarity with Sentence Transformers (uses the AI service)
+- [x] Semantic similarity with Sentence Transformers
 - [ ] Copy a command that runs the recommended tests
 
 ## Phase 12: Dashboard and design - core done
