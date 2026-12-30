@@ -11,9 +11,10 @@ affected, how risky the change looks and which existing tests to run.
 - GitHub App connection with encrypted tokens
 - Commit comparison with per-file differences (JGit)
 - Detection of added, modified and deleted Java methods (JavaParser)
-- Direct and indirect callers, with the chain that links them (Symbol Solver, JGraphT, React Flow)
+- Direct and indirect impact, including overrides and interface implementations
+  (Symbol Solver, JGraphT, React Flow)
 - Explainable rule-based risk score from 0 to 100
-- Recommendations of existing JUnit tests, with reasons
+- Test recommendations from call links, names and semantic similarity (Sentence Transformers)
 - Saved history, dashboard, admin page and audit log
 
 ## Architecture
@@ -24,7 +25,7 @@ flowchart LR
   API --> DB[(PostgreSQL)]
   API -->|read only| GH[GitHub]
   API --> A[JGit, JavaParser, JGraphT]
-  AI[FastAPI service - placeholder]
+  API -->|method and test names| AI[FastAPI + all-MiniLM-L6-v2]
 ```
 
 Analysis flow: fetch, diff, parse, link calls, find impact, score risk, recommend tests, save.
@@ -32,7 +33,7 @@ Repository code is only read as text. It is never built or run.
 
 ## Requirements
 
-Java 21, Node.js 26, PostgreSQL 18, Python 3.13 (AI service only) and Git.
+Java 21, Node.js 26, PostgreSQL 18, Git, and Python 3.13 for the optional AI service.
 
 ## Setup (Windows PowerShell)
 
@@ -45,7 +46,16 @@ Java 21, Node.js 26, PostgreSQL 18, Python 3.13 (AI service only) and Git.
 5. In a second window: `cd frontend; npm.cmd install; npm.cmd run dev`
 6. Open http://localhost:5173
 
-API documentation: http://localhost:8080/swagger-ui/index.html
+### AI service (optional)
+
+Without it, analysis still works but gives no `SIMILAR` test suggestions.
+
+    cd ai-service
+    py -3.13 -m venv .venv
+    .\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt -r requirements-ml.txt
+    .\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
+
+The model is downloaded on first use.
 
 ## Tests
 
@@ -54,25 +64,9 @@ API documentation: http://localhost:8080/swagger-ui/index.html
 | Backend (needs PostgreSQL) | `.\mvnw.cmd test` |
 | Frontend | `npm.cmd test` |
 | Browser test (backend running) | `npm.cmd run e2e` |
-| AI service (see below) | `.\.venv\Scripts\python.exe -m pytest` |
+| AI service | `.\.venv\Scripts\python.exe -m pytest` |
 
-AI service setup, inside `ai-service`: `py -3.13 -m venv .venv`, then
-`.\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt`
-
-## Limitations
-
-- The impact analysis follows static method and constructor calls only. Calls through interfaces,
-  reflection, dependency injection, method references and many library types can be missed.
-- The risk score uses hand-chosen weights. It has not been validated against real defects.
-- Recommended tests are not executed by CodeScope.
-- Limits: repositories up to 100 MB, 300 changed files, 500 Java files, search depth 5.
-- Request limits are held in memory and reset on restart.
-- Not implemented yet: machine-learning models, semantic test matching, pull requests,
-  webhooks, background jobs and production deployment.
-
-## Progress
-
-See [PROGRESS.md](PROGRESS.md) and [design decisions](docs/adr/0001-core-choices.md).
+API documentation: http://localhost:8080/swagger-ui/index.html
 
 ## Release build
 
@@ -81,3 +75,19 @@ Run `powershell -ExecutionPolicy Bypass -File .\scripts\build-release.ps1`, then
     java -Xmx512m -jar target\codescope-backend-0.0.1-SNAPSHOT.jar --app.github.redirect-uri=http://localhost:8080/github/callback
 
 Add that callback URL to the GitHub App, then open http://localhost:8080.
+
+## Limitations
+
+- Static analysis can miss reflection, dependency injection wiring, method references,
+  generic interface implementations and many library types.
+- The risk score uses hand-chosen weights and is not validated against real defects.
+- Semantic matches compare names only. The 0.30 cut-off has not been tuned.
+- Recommended tests are not executed.
+- Limits: repositories up to 100 MB, 300 changed files, 500 Java files, search depth 5.
+- Request limits are held in memory.
+- Not implemented: machine-learning risk models, pull requests, webhooks, background jobs
+  and online deployment.
+
+## Progress
+
+See [PROGRESS.md](PROGRESS.md) and [design decisions](docs/adr/0001-core-choices.md).
