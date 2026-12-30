@@ -34,7 +34,7 @@ export default function TestsCard({ id }: { id: string }) {
         ))}
       </ul>
       {tests && tests.length > 0 && (
-        <p className="mt-3 text-xs text-slate-400">CodeScope has not run these tests.</p>
+        <p className="mt-3 text-xs text-slate-400">CodeScope has not run these tests. SIMILAR suggestions need the AI service to be running.</p>
       )}
     </section>
   )
