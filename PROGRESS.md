@@ -13,11 +13,11 @@
 
 ## Phase 3: Authentication - core done
 - [x] Edit profile
-- [ ] Audit logging
-- [ ] Rate limit on registration
+- [x] Audit logging
+- [x] Rate limit on registration
 
 ## Phase 4: Frontend and authentication - core done
-- [ ] Shared API client that attaches and renews the access token (start of Phase 5)
+- [x] Shared API client that attaches and renews the access token (start of Phase 5)
 - [ ] shadcn/ui components and icons
 
 ## Phase 5: GitHub - core done
@@ -28,13 +28,13 @@
 ## Phase 6: Commit comparison - core done
 - [ ] Side-by-side diff view
 - [ ] Commit detail endpoints
-- [ ] Clean up old repository copies
+- [x] Clean up old repository copies
 
 ## Phase 7: Java analysis - core done
 - [ ] Field, inheritance and annotation dependencies
 - [ ] Method references
 - [ ] Reduce unresolved calls and label link confidence
-- [ ] Fetch and analyse once per comparison, not once per panel
+- [x] Fetch and analyse once per comparison, not once per panel
 
 ## Phase 8: Dependency graph - core done
 - [x] Link interfaces to their implementations (generic ones not yet)
@@ -46,7 +46,7 @@
 - [ ] Separate impact, graph and history endpoints
 - [ ] Run analyses in the background with progress
 - [ ] Delete old analyses
-- [ ] Recommend tests (Phase 11)
+- [x] Recommend tests (Phase 11)
 
 ## Phase 10: Risk - heuristic done
 - [ ] Machine-learning experiment (needs labelled data)
@@ -66,9 +66,9 @@
 - [x] Audit log and request limits
 - [ ] Record the user on logout
 - [ ] Keep request limits across restarts
-- [ ] Clean up repository copies
-- [ ] End-to-end test with Playwright
-- [ ] Analyse once per comparison
+- [x] Clean up repository copies
+- [x] End-to-end test with Playwright
+- [x] Analyse once per comparison
 
 ## Phase 14: Documentation and release - core done
 - [x] README and local release build
