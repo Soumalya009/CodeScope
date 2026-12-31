@@ -72,6 +72,6 @@
 
 ## Phase 14: Documentation and release - core done
 - [x] README and local release build
-- [ ] Screenshots in the README
+- [x] Screenshots in the README
 - [ ] Run the browser test in CI
 - [ ] Online hosting (HTTPS and hosted database)

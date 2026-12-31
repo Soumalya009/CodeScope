@@ -17,6 +17,20 @@ affected, how risky the change looks and which existing tests to run.
 - Test recommendations from call links, names and semantic similarity (Sentence Transformers)
 - Saved history, dashboard, admin page and audit log
 
+## Screenshots
+
+### Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Impact graph
+![Impact graph](docs/screenshots/impact-graph.png)
+
+### Risk score
+![Risk score](docs/screenshots/risk-score.png)
+
+### Recommended tests
+![Recommended tests](docs/screenshots/recommendations.png)
+
 ## Architecture
 
 ```mermaid
@@ -91,3 +105,4 @@ Add that callback URL to the GitHub App, then open http://localhost:8080.
 ## Progress
 
 See [PROGRESS.md](PROGRESS.md) and [design decisions](docs/adr/0001-core-choices.md).
+
