@@ -54,7 +54,7 @@ public class AnalysisService {
         return session.open(user, repositoryId, base, target, (repo, name) -> {
             var files = diffs.compare(repo, base, target);
             var changed = methods.analyse(repo, base, target, files);
-            var report = callers.report(repo, target, changed);
+            var report = callers.report(repo, base, target, changed);
             var descriptions = changed.stream()
                     .flatMap(file -> file.methods().stream())
                     .map(m -> ImpactRanker.limit(

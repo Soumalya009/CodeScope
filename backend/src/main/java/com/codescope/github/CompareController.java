@@ -36,7 +36,7 @@ class CompareController {
         return session.open(UUID.fromString(jwt.getSubject()), id, base, target, (repo, name) -> {
             var files = diffs.compare(repo, base, target);
             var changed = methods.analyse(repo, base, target, files);
-            return new Overview(files, changed, callers.report(repo, target, changed));
+            return new Overview(files, changed, callers.report(repo, base, target, changed));
         });
     }
 }
