@@ -1,10 +1,13 @@
 import Loader from '../../components/Loader'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import { useAuth } from '../auth/AuthContext'
 import CompareView from './CompareView'
 import RemoveRepository from './RemoveRepository'
+
+// The backend returns this many commits per page.
+const PAGE_SIZE = 20
 
 type Repo = { fullName: string; defaultBranch: string }
 type Commit = { sha: string; commit: { message: string; author: { name: string; date: string } } }
@@ -19,6 +22,11 @@ export default function RepositoryPage() {
   const [error, setError] = useState('')
   const [base, setBase] = useState('')
   const [target, setTarget] = useState('')
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  // Goes up when the branch changes, so a late reply for the old branch is ignored.
+  const request = useRef(0)
 
   useEffect(() => {
     if (!user) return
@@ -36,14 +44,39 @@ export default function RepositoryPage() {
 
   useEffect(() => {
     if (!branch) return
-    let current = true
+    const current = ++request.current
     api.get<Commit[]>(`/api/repositories/${id}/commits`, { params: { branch } })
-      .then((res) => current && setCommits(res.data))
-      .catch(() => current && setError('Could not load commits.'))
+      .then((res) => {
+        if (current !== request.current) return
+        setCommits(res.data)
+        setPage(1)
+        setHasMore(res.data.length === PAGE_SIZE)
+      })
+      .catch(() => current === request.current && setError('Could not load commits.'))
     return () => {
-      current = false
+      request.current++
     }
   }, [id, branch])
+
+  async function loadMore() {
+    const current = request.current
+    setLoadingMore(true)
+    setError('')
+    try {
+      const res = await api.get<Commit[]>(`/api/repositories/${id}/commits`,
+        { params: { branch, page: page + 1 } })
+      if (current !== request.current) return
+      // New pushes shift the pages, so the same commit can arrive twice.
+      setCommits((old) => [...(old ?? []),
+        ...res.data.filter((c) => !old?.some((o) => o.sha === c.sha))])
+      setPage(page + 1)
+      setHasMore(res.data.length === PAGE_SIZE)
+    } catch {
+      if (current === request.current) setError('Could not load more commits.')
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   if (loading) return <Loader />
   if (!user) return <Navigate to="/login" replace />
@@ -57,7 +90,7 @@ export default function RepositoryPage() {
       <label className="mt-4 block text-sm">
         Branch
         <select value={branch}
-          onChange={(e) => { setCommits(null); setBase(''); setTarget(''); setBranch(e.target.value) }}
+          onChange={(e) => { setCommits(null); setError(''); setBase(''); setTarget(''); setBranch(e.target.value) }}
           className="ml-2 rounded-md border border-slate-700 bg-slate-900 px-3 py-1">
           {branches.map((b) => <option key={b.name}>{b.name}</option>)}
         </select>
@@ -84,6 +117,12 @@ export default function RepositoryPage() {
           </li>
         ))}
       </ul>
+      {commits && hasMore && (
+        <button onClick={loadMore} disabled={loadingMore}
+          className="mt-3 text-blue-400 disabled:opacity-50">
+          {loadingMore ? 'Loading...' : 'Load older commits'}
+        </button>
+      )}
     </main>
   )
 }
