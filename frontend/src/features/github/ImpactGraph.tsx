@@ -4,7 +4,7 @@ import { buildGraph } from './graphModel'
 import type { Impact } from './graphModel'
 
 // Changed, directly affected, indirectly affected.
-const colours = ['#f59e0b', '#22d3ee', '#60a5fa']
+const colours = ['#ff8152', '#ffd166', '#bda8ff']
 
 export default function ImpactGraph({ impacts }: { impacts: Impact[] }) {
   const graph = buildGraph(impacts)
@@ -17,8 +17,8 @@ export default function ImpactGraph({ impacts }: { impacts: Impact[] }) {
     style: {
       width: 260,
       wordBreak: 'break-all' as const,
-      background: '#0f172a',
-      color: '#e2e8f0',
+      background: '#1e1733',
+      color: '#f5f1ff',
       border: `2px solid ${colours[Math.min(n.distance, 2)]}`,
     },
   }))

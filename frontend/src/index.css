@@ -1,12 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
-:root {
-  color-scheme: dark;
+@theme {
+  --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --color-slate-950: #120d1f;
+  --color-slate-900: #1e1733;
+  --color-slate-800: #352a57;
+  --color-slate-700: #4a3b75;
+  --color-slate-400: #aea3cf;
+  --color-slate-300: #d5cdee;
+  --color-cyan-400: #ff9a6c;  /* main accent: now coral */
+  --color-cyan-500: #ff8152;
+  --color-blue-400: #bda8ff;  /* links: now lavender */
 }
+
+:root { color-scheme: dark; }
 
 body {
   margin: 0;
-  background: #0b1120;
-  color: #e2e8f0;
-  font-family: "Segoe UI", system-ui, sans-serif;
+  min-height: 100vh;
+  color: #f5f1ff;
+  font-family: var(--font-sans);
+  background:
+    repeating-radial-gradient(circle at 100% 0, transparent 0 90px, rgb(255 129 82 / 0.08) 90px 92px),
+    radial-gradient(circle at 100% 0, #3a1f4f, #140f23 60%);
+  background-attachment: fixed;
 }
+
+h1, h2 { font-family: "Sora", sans-serif; letter-spacing: -0.02em; }
+h1 { font-size: 2rem; }
+
+aside { background: linear-gradient(180deg, #241a40, #171127); }
+
+aside a[aria-current="page"] {
+  background: linear-gradient(90deg, rgb(255 129 82 / 0.25), transparent);
+  box-shadow: inset 3px 0 0 #ff8152;
+}
+
+main section, main form {
+  border-radius: 18px;
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.8);
+}
+
+main form { background: rgb(30 23 51 / 0.92); }
+
+button.bg-cyan-500 {
+  background: linear-gradient(100deg, #ff8152, #ffb15c);
+  border-radius: 999px;
+}
+
+button:not(:disabled), summary { cursor: pointer; }
+button:hover:not(:disabled) { filter: brightness(1.12); }
+:focus-visible { outline: 2px solid #ffb15c; outline-offset: 2px; }

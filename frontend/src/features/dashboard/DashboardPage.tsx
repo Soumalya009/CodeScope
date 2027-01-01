@@ -91,10 +91,10 @@ export default function DashboardPage() {
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chart}>
-                  <XAxis dataKey="level" stroke="#94a3b8" fontSize={12} />
-                  <YAxis allowDecimals={false} stroke="#94a3b8" fontSize={12} width={30} />
-                  <Tooltip cursor={{ fill: '#1e293b' }}
-                    contentStyle={{ background: '#0f172a', border: '1px solid #334155' }} />
+                  <XAxis dataKey="level" stroke="#aea3cf" fontSize={12} />
+                  <YAxis allowDecimals={false} stroke="#aea3cf" fontSize={12} width={30} />
+                  <Tooltip cursor={{ fill: '#352a57' }}
+                    contentStyle={{ background: '#1e1733', border: '1px solid #4a3b75' }} />
                   <Bar dataKey="total" name="Analyses">
                     {chart.map((c) => <Cell key={c.level} fill={c.colour} />)}
                   </Bar>
