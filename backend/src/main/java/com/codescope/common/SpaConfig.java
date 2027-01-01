@@ -8,7 +8,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class SpaConfig implements WebMvcConfigurer {
 
-    static final String[] PAGES = {"/login", "/register", "/repositories", "/repositories/*",
+    static final String[] PAGES = {"/login", "/register", "/forgot-password",
+            "/reset-password", "/repositories", "/repositories/*",
             "/history", "/analysis/*", "/profile", "/admin", "/github/callback"};
 
     @Override

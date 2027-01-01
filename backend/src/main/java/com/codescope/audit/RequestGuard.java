@@ -26,6 +26,7 @@ public class RequestGuard implements HandlerInterceptor {
 
     private static final Map<String, String> AUDITED = Map.of(
             "POST /api/auth/register", "REGISTER",
+            "POST /api/auth/reset-password", "RESET_PASSWORD",
             "POST /api/auth/login", "LOGIN",
             "POST /api/auth/logout", "LOGOUT",
             "PUT /api/users/me/password", "CHANGE_PASSWORD",
@@ -59,6 +60,8 @@ public class RequestGuard implements HandlerInterceptor {
         String route = route(request);
         if (route.equals("POST /api/auth/register")) {
             count("register|" + request.getRemoteAddr(), registerLimit, 3600);
+        } else if (route.equals("POST /api/auth/forgot-password")) {
+            count("forgot|" + request.getRemoteAddr(), 5, 3600);
         } else if (HEAVY.contains(route) && userId(request) != null) {
             count("heavy|" + userId(request), heavyLimit, 600);
         }

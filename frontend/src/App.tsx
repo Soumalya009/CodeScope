@@ -1,3 +1,5 @@
+import ForgotPasswordPage from './features/auth/ForgotPasswordPage'
+import ResetPasswordPage from './features/auth/ResetPasswordPage'
 import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 const AnalysisPage = lazy(() => import('./features/analysis/AnalysisPage'))
@@ -19,6 +21,8 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/github/callback" element={<GithubCallbackPage />} />
         <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
           <Route path="/" element={<DashboardPage />} />

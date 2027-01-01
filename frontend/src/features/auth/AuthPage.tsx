@@ -67,6 +67,9 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           className="w-full rounded-md bg-cyan-500 py-2 font-semibold text-slate-950 disabled:opacity-50">
           {isRegister ? 'Register' : 'Sign in'}
         </button>
+        {!isRegister && (
+          <Link className="block text-sm text-blue-400" to="/forgot-password">Forgot password?</Link>
+        )}
         <Link className="block text-sm text-blue-400" to={isRegister ? '/login' : '/register'}>
           {isRegister ? 'I already have an account' : 'Create an account'}
         </Link>
