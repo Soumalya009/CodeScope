@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import Loader from '../../components/Loader'
 import Logo from '../../components/Logo'
 import { FolderGit2, History, LayoutDashboard, LogOut, ShieldCheck, UserRound } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
@@ -29,12 +31,12 @@ export default function AppLayout() {
           ))}
         </nav>
         <p className="mt-6 truncate text-sm text-slate-400">{user?.displayName}</p>
-        <button onClick={logout} className="mt-2 flex items-center gap-2 text-sm text-slate-300">
+        <button onClick={() => logout().then(() => window.location.assign('/'))} className="mt-2 flex items-center gap-2 text-sm text-slate-300">
           <LogOut size={16} aria-hidden /> Log out
         </button>
       </aside>
       <div className="min-w-0 flex-1">
-        <Outlet />
+        <Suspense fallback={<Loader />}><Outlet /></Suspense>
       </div>
     </div>
   )

@@ -1,3 +1,4 @@
+import Loader from '../../components/Loader'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
@@ -44,7 +45,7 @@ export default function RepositoryPage() {
     }
   }, [id, branch])
 
-  if (loading) return <p className="p-8">Loading...</p>
+  if (loading) return <Loader />
   if (!user) return <Navigate to="/login" replace />
 
   return (
@@ -86,5 +87,3 @@ export default function RepositoryPage() {
     </main>
   )
 }
-
-

@@ -1,15 +1,16 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
-import AnalysisPage from './features/analysis/AnalysisPage'
+const AnalysisPage = lazy(() => import('./features/analysis/AnalysisPage'))
 import HistoryPage from './features/analysis/HistoryPage'
 import { AuthProvider } from './features/auth/AuthContext'
 import AuthPage from './features/auth/AuthPage'
 import RequireAuth from './features/auth/RequireAuth'
-import DashboardPage from './features/dashboard/DashboardPage'
+const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage'))
 import GithubCallbackPage from './features/github/GithubCallbackPage'
 import RepositoriesPage from './features/github/RepositoriesPage'
-import RepositoryPage from './features/github/RepositoryPage'
+const RepositoryPage = lazy(() => import('./features/github/RepositoryPage'))
 import AppLayout from './features/layout/AppLayout'
-import AdminPage from './features/admin/AdminPage'
+const AdminPage = lazy(() => import('./features/admin/AdminPage'))
 import ProfilePage from './features/profile/ProfilePage'
 
 export default function App() {
@@ -33,4 +34,3 @@ export default function App() {
     </AuthProvider>
   )
 }
-

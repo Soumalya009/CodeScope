@@ -1,3 +1,4 @@
+import Loader from '../../components/Loader'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { api } from '../../lib/api'
@@ -21,7 +22,7 @@ export default function GithubCallbackPage() {
       .catch(() => setError('GitHub could not be connected. Please try again.'))
   }, [user, params])
 
-  if (loading) return <p className="p-8">Loading...</p>
+  if (loading) return <Loader />
   if (!user) return <Navigate to="/login" replace />
   if (done) return <Navigate to="/" replace />
 

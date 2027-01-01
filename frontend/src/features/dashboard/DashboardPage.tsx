@@ -1,3 +1,4 @@
+import Loader from '../../components/Loader'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -65,7 +66,7 @@ export default function DashboardPage() {
   }, [])
 
   if (error) return <p role="alert" className="p-8 text-red-400">{error}</p>
-  if (!data) return <p className="p-8">Loading...</p>
+  if (!data) return <Loader />
 
   const chart = levels.map((l) => ({
     ...l, total: data.riskDistribution.find((r) => r.level === l.level)?.total ?? 0,

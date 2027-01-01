@@ -23,6 +23,7 @@ test('a new user can register, move around, log out and sign in again', async ({
   await expect(heading('Repositories')).toBeVisible()
 
   await page.getByRole('button', { name: 'Log out' }).click()
+  await page.getByRole('link', { name: 'Log in' }).click()
   await expect(heading('Sign in to CodeScope')).toBeVisible()
 
   await page.getByLabel('Email').fill(email)
@@ -30,4 +31,5 @@ test('a new user can register, move around, log out and sign in again', async ({
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByText('E2E Tester')).toBeVisible()
 })
+
 

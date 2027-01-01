@@ -41,8 +41,8 @@ export default function LandingPage() {
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
           <p className="text-sm text-slate-400">An example of how a change spreads</p>
           {ripple.map((step, i) => (
-            <div key={step.name} style={{ marginLeft: `${i * 2}rem` }}
-              className={`mt-4 rounded-xl border-2 p-4 ${step.style}`}>
+            <div key={step.name} style={{ marginLeft: `${i * 2}rem`, animationDelay: `${i * 0.35}s` }}
+              className={`ripple-step mt-4 rounded-xl border-2 p-4 ${step.style}`}>
               <p className="text-sm text-slate-400">{step.label}</p>
               <p className="break-all font-medium">{step.name}</p>
             </div>
@@ -61,3 +61,4 @@ export default function LandingPage() {
     </main>
   )
 }
+
