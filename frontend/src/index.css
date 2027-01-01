@@ -52,3 +52,20 @@ button.bg-cyan-500 {
 button:not(:disabled), summary { cursor: pointer; }
 button:hover:not(:disabled) { filter: brightness(1.12); }
 :focus-visible { outline: 2px solid #ffb15c; outline-offset: 2px; }
+/* Motion */
+a, button, input, select, summary { transition: color .2s, background-color .2s, border-color .2s, filter .2s, transform .15s; }
+button:active:not(:disabled) { transform: scale(0.97); }
+main { animation: fade-in .25s ease-out; }
+.spin { transform-origin: 16px 16px; animation: spin 1.4s linear infinite; }
+.spin-back { animation-direction: reverse; animation-duration: 1s; }
+.pulse { animation: pulse 1.2s ease-in-out infinite; }
+.ripple-step { animation: ripple-in .6s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes ripple-in { from { opacity: 0; transform: translateX(-24px); } }
+
+/* Calm everything for people who turn motion off in Windows. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
