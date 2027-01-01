@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 import Logo from '../../components/Logo'
-import preview from './preview.png'
 
 const ripple = [
   { label: 'Changed', name: 'PaymentService.pay()', style: 'border-orange-400' },
@@ -79,12 +78,6 @@ export default function LandingPage() {
       <div className="pt-20">
         <h2 className="text-2xl font-semibold">How it works</h2>
         <Columns items={steps} numbered />
-      </div>
-
-      <div className="pt-20">
-        <h2 className="text-2xl font-semibold">An impact graph from CodeScope</h2>
-        <img src={preview} alt="Graph of a changed method and the methods that call it"
-          loading="lazy" className="mt-6 w-full rounded-2xl border border-slate-800" />
       </div>
 
       <div className="pt-20">
