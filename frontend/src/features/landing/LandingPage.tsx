@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+﻿import { Link } from 'react-router'
 import Logo from '../../components/Logo'
 
 const ripple = [
@@ -52,7 +52,9 @@ export default function LandingPage() {
       <div className="grid items-center gap-12 py-16 lg:grid-cols-2">
         <div>
           <h1 className="font-bold leading-tight" style={{ fontSize: 'clamp(2.4rem, 6vw, 4rem)' }}>
-            See the impact behind every code change.
+            {'See the impact behind every code change.'.split(' ').flatMap((word, i) => [' ',
+              <span key={word} style={{ animationDelay: `${i * 0.12}s` }}
+                className={word === 'impact' ? 'word word-glow' : 'word'}>{word}</span>])}
           </h1>
           <p className="mt-5 max-w-lg text-lg text-slate-400">
             Compare two commits of your Java repository and find out what else could be affected

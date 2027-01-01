@@ -94,3 +94,165 @@ aside nav a:not([aria-current="page"]):hover {
   background-position: 0 0;
   border-color: #ff8152;
 }
+
+/* Moving ripples: the rings travel out from the top-right corner. */
+@property --ripple {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+body {
+  background: radial-gradient(circle at 100% 0, #3a1f4f, #140f23 60%);
+  background-attachment: fixed;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-radial-gradient(circle at 100% 0,
+    transparent var(--ripple) calc(var(--ripple) + 90px),
+    rgb(255 129 82 / 0.08) calc(var(--ripple) + 90px) calc(var(--ripple) + 92px));
+  animation: ripple-move 6s linear infinite;
+}
+@keyframes ripple-move {
+  to { --ripple: 92px; }
+}
+
+/* Moving ripples: the rings travel out from the top-right corner. */
+@property --ripple {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+body {
+  background: radial-gradient(circle at 100% 0, #3a1f4f, #140f23 60%);
+  background-attachment: fixed;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-radial-gradient(circle at 100% 0,
+    transparent var(--ripple) calc(var(--ripple) + 90px),
+    rgb(255 129 82 / 0.08) calc(var(--ripple) + 90px) calc(var(--ripple) + 92px));
+animation: ripple-move 4s linear infinite;
+}
+@keyframes ripple-move {
+  to { --ripple: 92px; }
+}
+
+/* Moving ripples: the rings travel out from the top-right corner. */
+@property --ripple {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+body {
+  background: radial-gradient(circle at 100% 0, #3a1f4f, #140f23 60%);
+  background-attachment: fixed;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-radial-gradient(circle at 100% 0,
+    transparent var(--ripple) calc(var(--ripple) + 90px),
+    rgb(255 129 82 / 0.08) calc(var(--ripple) + 90px) calc(var(--ripple) + 92px));
+  animation: ripple-move 2s linear infinite;
+}
+@keyframes ripple-move {
+  to { --ripple: 92px; }
+}
+
+/* Moving ripples: the rings travel out from the top-right corner. */
+@property --ripple {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+body {
+  background: radial-gradient(circle at 100% 0, #3a1f4f, #140f23 60%);
+  background-attachment: fixed;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-radial-gradient(circle at 100% 0,
+    transparent var(--ripple) calc(var(--ripple) + 90px),
+    rgb(255 129 82 / 0.08) calc(var(--ripple) + 90px) calc(var(--ripple) + 92px));
+  animation: ripple-move 0s linear infinite;
+}
+@keyframes ripple-move {
+  to { --ripple: 92px; }
+}
+
+/* Moving ripples: the rings travel out from the top-right corner. */
+@property --ripple {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+body {
+  background: radial-gradient(circle at 100% 0, #3a1f4f, #140f23 60%);
+  background-attachment: fixed;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-radial-gradient(circle at 100% 0,
+    transparent var(--ripple) calc(var(--ripple) + 90px),
+    rgb(255 129 82 / 0.08) calc(var(--ripple) + 90px) calc(var(--ripple) + 92px));
+  animation: ripple-move -6s linear infinite;
+}
+@keyframes ripple-move {
+  to { --ripple: 92px; }
+}
+
+/* Moving ripples: the rings travel out from the top-right corner. */
+@property --ripple {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+body {
+  background: radial-gradient(circle at 100% 0, #3a1f4f, #140f23 60%);
+  background-attachment: fixed;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-radial-gradient(circle at 100% 0,
+    transparent var(--ripple) calc(var(--ripple) + 90px),
+    rgb(255 129 82 / 0.08) calc(var(--ripple) + 90px) calc(var(--ripple) + 92px));
+  animation: ripple-move 4s linear infinite;
+}
+@keyframes ripple-move {
+  to { --ripple: 92px; }
+}
+
+/* Headline: words rise in one by one, and "impact" keeps shimmering. */
+.word { display: inline-block; padding-bottom: 0.08em; animation: word-in .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+.word-glow {
+  background: linear-gradient(90deg, #ff8152, #ff5f8f, #7c5cff, #ff8152) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: word-in .7s cubic-bezier(.2, .8, .2, 1) backwards, shine 3s linear infinite;
+}
+@keyframes word-in { from { opacity: 0; transform: translateY(0.6em); filter: blur(8px); } }
+@keyframes shine { to { background-position: -200% 0; } }
