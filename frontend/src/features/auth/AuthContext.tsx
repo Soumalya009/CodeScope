@@ -8,6 +8,7 @@ type Auth = {
   user: User | null
   loading: boolean
   login: (email: string, password: string) => Promise<void>
+  loginWithGoogle: (credential: string) => Promise<void>
   logout: () => Promise<void>
 }
 
@@ -40,13 +41,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await loadUser())
   }
 
+  async function loginWithGoogle(credential: string) {
+    const res = await api.post<{ accessToken: string }>('/api/auth/google', { credential })
+    setAccessToken(res.data.accessToken)
+    setUser(await loadUser())
+  }
+
   async function logout() {
     await api.post('/api/auth/logout')
     setAccessToken(null)
     setUser(null)
   }
 
-  return <AuthContext value={{ user, loading, login, logout }}>{children}</AuthContext>
+  return <AuthContext value={{ user, loading, login, loginWithGoogle, logout }}>{children}</AuthContext>
 }
 
 export function useAuth() {

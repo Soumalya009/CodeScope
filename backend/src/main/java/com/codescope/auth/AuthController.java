@@ -24,8 +24,18 @@ public class AuthController {
     private final UserRepository users;
     private final RefreshTokenService refreshTokens;
     private final LoginLimiter limiter;
+    private final GoogleTokenVerifier google;
+    private final GoogleAccountService googleAccounts;
 
-    public AuthController(AuthService auth, LoginService logins, UserRepository users, RefreshTokenService refreshTokens, LoginLimiter limiter) {
+    public record GoogleLogin(@jakarta.validation.constraints.NotBlank
+                              @jakarta.validation.constraints.Size(max = 4096) String credential) {
+    }
+
+    AuthController(AuthService auth, LoginService logins, UserRepository users,
+                   RefreshTokenService refreshTokens, LoginLimiter limiter,
+                   GoogleTokenVerifier google, GoogleAccountService googleAccounts) {
+        this.google = google;
+        this.googleAccounts = googleAccounts;
         this.auth = auth;
         this.logins = logins;
         this.users = users;
@@ -53,6 +63,23 @@ public class AuthController {
             throw e;
         }
         limiter.reset(key);
+        http.setAttribute("auditUser", user.getId());
+        return session(user, refreshTokens.issue(user.getId()));
+    }
+
+    /** The client ID is public. An empty value hides the button. */
+    @GetMapping("/auth/google")
+    public Map<String, String> googleSettings() {
+        return Map.of("clientId", google.clientId());
+    }
+
+    @PostMapping("/auth/google")
+    public ResponseEntity<Map<String, String>> googleLogin(@Valid @RequestBody GoogleLogin request,
+            jakarta.servlet.http.HttpServletRequest http) {
+        var verified = google.verify(request.credential())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                        "Google sign-in failed. Use a Gmail or Google Workspace account."));
+        User user = googleAccounts.signIn(verified);
         http.setAttribute("auditUser", user.getId());
         return session(user, refreshTokens.issue(user.getId()));
     }

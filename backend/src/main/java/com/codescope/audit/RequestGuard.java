@@ -28,6 +28,7 @@ public class RequestGuard implements HandlerInterceptor {
             "POST /api/auth/register", "REGISTER",
             "POST /api/auth/reset-password", "RESET_PASSWORD",
             "POST /api/auth/login", "LOGIN",
+            "POST /api/auth/google", "LOGIN",
             "POST /api/auth/logout", "LOGOUT",
             "PUT /api/users/me/password", "CHANGE_PASSWORD",
             "GET /api/github/callback", "CONNECT_GITHUB",

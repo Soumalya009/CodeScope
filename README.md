@@ -56,9 +56,12 @@ Java 21, Node.js 26, PostgreSQL 18, Git, and Python 3.13 for the optional AI ser
    URL `http://localhost:5173/github/callback`. Install it on your repositories.
 3. Copy `.env.example` to `.env` and fill in the values. `JWT_SECRET` needs at least 32 bytes,
    and `GITHUB_TOKEN_KEY` is 32 random bytes in Base64. Never commit `.env`.
-4. Start the backend: `cd backend; .\mvnw.cmd spring-boot:run`
-5. In a second window: `cd frontend; npm.cmd install; npm.cmd run dev`
-6. Open http://localhost:5173
+4. Optional, for Google sign-in: create an OAuth client of type "Web application" in the Google
+   Cloud Console, add `http://localhost` and `http://localhost:5173` as authorised JavaScript
+   origins, and set `GOOGLE_CLIENT_ID` in `.env`.
+5. Start the backend: `cd backend; .\mvnw.cmd spring-boot:run`
+6. In a second window: `cd frontend; npm.cmd install; npm.cmd run dev`
+7. Open http://localhost:5173
 
 ### AI service (optional)
 

@@ -28,6 +28,9 @@ public class User {
     @Column(nullable = false, length = 20)
     private Role role = Role.DEVELOPER;
 
+    @Column(name = "google_subject", unique = true, length = 255)
+    private String googleSubject;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -47,6 +50,9 @@ public class User {
 
     public void rename(String name) { this.displayName = name; }
     public void changePasswordHash(String hash) { this.passwordHash = hash; }
+
+    public void linkGoogle(String subject) { this.googleSubject = subject; }
+    public String getGoogleSubject() { return googleSubject; }
 
     public UUID getId() { return id; }
     public String getEmail() { return email; }

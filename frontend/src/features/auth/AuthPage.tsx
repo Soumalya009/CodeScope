@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { Link, Navigate } from 'react-router'
 import { z } from 'zod'
 import { useAuth } from './AuthContext'
+import GoogleButton from './GoogleButton'
 
 const loginSchema = z.object({
   email: z.email('Enter a valid email'),
@@ -23,7 +24,7 @@ const labels = { displayName: 'Name', email: 'Email', password: 'Password' }
 
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const isRegister = mode === 'register'
-  const { user, login } = useAuth()
+  const { user, login, loginWithGoogle } = useAuth()
   const [error, setError] = useState('')
   const { register, handleSubmit, formState } = useForm<Fields>({
     resolver: zodResolver(isRegister ? registerSchema : loginSchema),
@@ -37,6 +38,15 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     try {
       if (isRegister) await axios.post('/api/auth/register', values)
       await login(values.email, values.password)
+    } catch (e) {
+      setError((axios.isAxiosError(e) && e.response?.data?.detail) || 'Could not reach the server.')
+    }
+  }
+
+  async function google(credential: string) {
+    setError('')
+    try {
+      await loginWithGoogle(credential)
     } catch (e) {
       setError((axios.isAxiosError(e) && e.response?.data?.detail) || 'Could not reach the server.')
     }
@@ -67,6 +77,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           className="w-full rounded-md bg-cyan-500 py-2 font-semibold text-slate-950 disabled:opacity-50">
           {isRegister ? 'Register' : 'Sign in'}
         </button>
+        <GoogleButton onCredential={google} />
         {!isRegister && (
           <Link className="block text-sm text-blue-400" to="/forgot-password">Forgot password?</Link>
         )}
