@@ -1,6 +1,8 @@
 package com.codescope.risk;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.codescope.diff.DiffService.FileChange;
 import java.util.List;
@@ -42,6 +44,18 @@ class RiskEngineTest {
 
         assertEquals(85, result.score());
         assertEquals("CRITICAL", result.level());
+    }
+
+    @Test
+    void matchesSensitiveWordsOnly() {
+        for (String path : List.of("src/main/java/auth/Login.java", "AuthService.java",
+                "OAuth2Client.java", "Authorization.java", "TokenCipher.java",
+                "PasswordEncoder.java", "Encryption.java", "db/migration/V1__create_users.sql")) {
+            assertTrue(RiskEngine.isSensitive(path), path);
+        }
+        for (String path : List.of("AuthorService.java", "Authority.java", "Tokenizer.java")) {
+            assertFalse(RiskEngine.isSensitive(path), path);
+        }
     }
 
     @Test

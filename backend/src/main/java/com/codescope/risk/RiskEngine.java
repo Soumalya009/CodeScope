@@ -10,10 +10,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class RiskEngine {
 
-    public static final String VERSION = "heuristic-1.0";
+    public static final String VERSION = "heuristic-1.1";
 
-    private static final Pattern SENSITIVE =
-            Pattern.compile("auth|security|token|crypt|password|payment|migration");
+    // Matched against whole words, so "AuthService" counts but "AuthorService" does not.
+    private static final Pattern SENSITIVE = Pattern.compile(
+            "auth|oauth|authenticat[a-z]*|authori[sz][a-z]*|security|tokens?|(en|de)?crypt[a-z]*"
+                    + "|passwords?|payments?|migrations?");
+
+    // Splits paths at punctuation, digits and camel-case boundaries.
+    private static final Pattern WORD_BREAK =
+            Pattern.compile("[^A-Za-z]+|(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])");
 
     public record Reach(String method, int distance) {
     }
@@ -30,7 +36,7 @@ public class RiskEngine {
         var others = affected.stream().filter(a -> !isTestMethod(a.method())).toList();
         int depth = others.stream().mapToInt(Reach::distance).max().orElse(0);
         long sensitive = code.stream()
-                .filter(f -> SENSITIVE.matcher(f.path().toLowerCase(Locale.ROOT)).find()).count();
+                .filter(f -> isSensitive(f.path())).count();
 
         var factors = List.of(
                 factor("Sensitive area", sensitive > 0 ? 20 : 0, 20,
@@ -43,6 +49,11 @@ public class RiskEngine {
                 factor("Spread", depth * 2, 10, "Longest chain is " + depth + " steps"));
         int score = factors.stream().mapToInt(RiskFactor::getPoints).sum();
         return new Result(score, level(score), factors);
+    }
+
+    static boolean isSensitive(String path) {
+        return WORD_BREAK.splitAsStream(path)
+                .anyMatch(word -> SENSITIVE.matcher(word.toLowerCase(Locale.ROOT)).matches());
     }
 
     static String level(int score) {
