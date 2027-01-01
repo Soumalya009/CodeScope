@@ -53,8 +53,8 @@ export default function CompareView({ id, base, target }: { id: string; base: st
             <span className="text-red-400">-{result.files.reduce((n, f) => n + f.deletions, 0)}</span>
           </p>
           <div className="mt-3 rounded-md border border-slate-800 bg-slate-900 p-3 text-sm">
-            <h2 className="font-semibold text-cyan-400">Changed Java methods</h2>
-            {result.methods.length === 0 && <p className="text-slate-400">No Java methods changed.</p>}
+            <h2 className="font-semibold text-cyan-400">Changed Java code</h2>
+            {result.methods.length === 0 && <p className="text-slate-400">No Java code changed.</p>}
             {result.methods.map((file) => (
               <div key={file.path} className="mt-2">
                 <p className="break-all text-slate-400">{file.path}</p>

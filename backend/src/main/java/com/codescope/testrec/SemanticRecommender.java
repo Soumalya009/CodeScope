@@ -24,7 +24,9 @@ public class SemanticRecommender {
                                                    List<TestRecommender.Suggestion> found) {
         var known = found.stream().map(TestRecommender.Suggestion::method)
                 .collect(Collectors.toSet());
-        var queries = changed.stream().filter(m -> !tests.contains(m) && !m.split("#")[0].matches(".*Tests?")
+        // Fields and class headers are not behaviour, so they are left out of name matching.
+        var queries = changed.stream().filter(m -> !m.contains("#field ") && !m.endsWith("#declaration"))
+                .filter(m -> !tests.contains(m) && !m.split("#")[0].matches(".*Tests?")
                         && !m.matches("(?:.*\\.)?(\\w+)#\\1\\(.*"))
                 .sorted().limit(200).map(SemanticRecommender::cut).toList();
         var candidates = tests.stream().filter(t -> !known.contains(t))

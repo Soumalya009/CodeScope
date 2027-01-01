@@ -24,14 +24,15 @@ public class MethodChangeDetector {
         var changes = new ArrayList<MethodChange>();
         now.forEach((key, member) -> {
             var previous = old.get(key);
-            if (previous == null) {
+            // A new or removed class already shows through its members.
+            if (previous == null && !member.kind().equals("TYPE")) {
                 changes.add(change("ADDED", member));
-            } else if (!previous.code().equals(member.code())) {
+            } else if (previous != null && !previous.code().equals(member.code())) {
                 changes.add(change("MODIFIED", member));
             }
         });
         old.forEach((key, member) -> {
-            if (!now.containsKey(key)) {
+            if (!now.containsKey(key) && !member.kind().equals("TYPE")) {
                 changes.add(change("DELETED", member));
             }
         });

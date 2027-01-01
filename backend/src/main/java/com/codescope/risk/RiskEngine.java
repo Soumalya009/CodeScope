@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class RiskEngine {
 
-    public static final String VERSION = "heuristic-1.1";
+    public static final String VERSION = "heuristic-1.2";
 
     // Matched against whole words, so "AuthService" counts but "AuthorService" does not.
     private static final Pattern SENSITIVE = Pattern.compile(
@@ -45,7 +45,7 @@ public class RiskEngine {
                 factor("Methods affected", others.size() * 2, 20,
                         others.size() + " other methods depend on the change"),
                 factor("Files changed", code.size(), 15, code.size() + " code files"),
-                factor("Methods changed", changed, 15, changed + " methods"),
+                factor("Methods changed", changed, 15, changed + " methods, fields or class headers"),
                 factor("Spread", depth * 2, 10, "Longest chain is " + depth + " steps"));
         int score = factors.stream().mapToInt(RiskFactor::getPoints).sum();
         return new Result(score, level(score), factors);

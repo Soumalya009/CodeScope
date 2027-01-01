@@ -4,6 +4,9 @@ import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
+import com.github.javaparser.ast.NodeList;
+import com.github.javaparser.ast.body.FieldDeclaration;
+import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.body.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -16,7 +19,7 @@ public class JavaSourceParser {
                          int startLine, int endLine, String code) {
     }
 
-    /** Returns methods and constructors, keyed by class name and signature. */
+    /** Returns methods, constructors, fields and class headers, keyed by class and signature. */
     public Map<String, Member> parse(String source) {
         var config = new ParserConfiguration()
                 .setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21);
@@ -31,7 +34,20 @@ public class JavaSourceParser {
             if (typeName == null) {
                 continue; // Local classes are part of the method that contains them.
             }
+            // The class line itself: annotations, modifiers, parents and enum constants.
+            TypeDeclaration<?> header = (TypeDeclaration<?>) type.clone();
+            header.setMembers(new NodeList<>());
+            add(members, typeName, "declaration", "TYPE", type, header);
             for (BodyDeclaration<?> body : type.getMembers()) {
+                if (body instanceof FieldDeclaration field) {
+                    for (VariableDeclarator variable : field.getVariables()) {
+                        FieldDeclaration single = field.clone();
+                        single.setVariables(new NodeList<>(variable.clone()));
+                        add(members, typeName, "field " + variable.getNameAsString(), "FIELD",
+                                field, single);
+                    }
+                    continue;
+                }
                 String signature;
                 String kind = "CONSTRUCTOR";
                 if (body instanceof CallableDeclaration<?> callable) {
@@ -44,13 +60,19 @@ public class JavaSourceParser {
                 } else {
                     continue;
                 }
-                members.put(typeName + "#" + signature, new Member(typeName, signature, kind,
-                        body.getBegin().map(p -> p.line).orElse(0),
-                        body.getEnd().map(p -> p.line).orElse(0),
-                        withoutComments(body)));
+                add(members, typeName, signature, kind, body, body);
             }
         }
         return members;
+    }
+
+    /** Lines come from the original node, the compared text from the (possibly trimmed) copy. */
+    private void add(Map<String, Member> members, String type, String signature, String kind,
+                     Node original, Node compared) {
+        members.put(type + "#" + signature, new Member(type, signature, kind,
+                original.getBegin().map(p -> p.line).orElse(0),
+                original.getEnd().map(p -> p.line).orElse(0),
+                withoutComments(compared)));
     }
 
     private String withoutComments(Node node) {

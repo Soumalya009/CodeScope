@@ -39,6 +39,16 @@ class MethodChangeDetectorTest {
     }
 
     @Test
+    void findsChangedFieldsAndClassAnnotations() {
+        var changes = detector.detect(
+                "class A { static final int TIMEOUT = 5; int other; }",
+                "@Deprecated class A { static final int TIMEOUT = 30; int other; }");
+
+        assertEquals(java.util.List.of("declaration", "field TIMEOUT"),
+                changes.stream().map(MethodChangeDetector.MethodChange::signature).toList());
+    }
+
+    @Test
     void rejectsBrokenSource() {
         assertThrows(IllegalArgumentException.class, () -> detector.detect(null, "class {"));
     }
