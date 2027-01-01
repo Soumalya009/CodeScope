@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react'
-import { Navigate } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
+import LandingPage from '../landing/LandingPage'
 import { useAuth } from './AuthContext'
 
 export default function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
+  const { pathname } = useLocation()
   if (loading) return <p className="p-8">Loading...</p>
-  return user ? children : <Navigate to="/login" replace />
+  if (user) return children
+  return pathname === '/' ? <LandingPage /> : <Navigate to="/login" replace />
 }

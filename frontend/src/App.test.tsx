@@ -21,7 +21,7 @@ function open(path: string) {
 }
 
 test('private page sends visitors to sign in', async () => {
-  open('/')
+  open('/history')
   expect(await screen.findByRole('heading', { name: 'Sign in to CodeScope' })).toBeTruthy()
 })
 
@@ -37,3 +37,9 @@ test('registration requires a long enough password', async () => {
   expect(await screen.findByText('Use at least 8 characters')).toBeTruthy()
 })
 
+
+test('visitors see the landing page first', async () => {
+  open('/')
+  expect(await screen.findByRole('link', { name: 'Create an account' })).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Log in' })).toBeTruthy()
+})

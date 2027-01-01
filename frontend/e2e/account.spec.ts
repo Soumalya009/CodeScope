@@ -6,7 +6,6 @@ test('a new user can register, move around, log out and sign in again', async ({
   const heading = (name: string) => page.getByRole('heading', { name, exact: true })
 
   await page.goto('/')
-  await expect(heading('Sign in to CodeScope')).toBeVisible()
 
   await page.getByRole('link', { name: 'Create an account' }).click()
   await page.getByLabel('Name').fill('E2E Tester')
@@ -31,3 +30,4 @@ test('a new user can register, move around, log out and sign in again', async ({
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByText('E2E Tester')).toBeVisible()
 })
+
