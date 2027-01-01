@@ -1,3 +1,4 @@
+import Logo from '../../components/Logo'
 import { Link } from 'react-router'
 
 const ripple = [
@@ -16,7 +17,7 @@ export default function LandingPage() {
   return (
     <main className="mx-auto max-w-6xl px-6 py-6">
       <header className="flex items-center justify-between">
-        <p className="text-xl font-semibold text-cyan-400">CodeScope</p>
+        <Logo />
         <Link to="/login" className="rounded-full border border-slate-700 px-5 py-2 hover:border-cyan-400">
           Log in
         </Link>

@@ -1,3 +1,4 @@
+import Logo from '../../components/Logo'
 import { FolderGit2, History, LayoutDashboard, LogOut, ShieldCheck, UserRound } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
@@ -17,7 +18,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen md:flex">
       <aside className="border-b border-slate-800 bg-slate-900 p-4 md:w-60 md:shrink-0 md:border-r md:border-b-0">
-        <p className="text-xl font-semibold text-cyan-400">CodeScope</p>
+        <Logo />
         <nav className="mt-4 flex gap-1 overflow-x-auto md:flex-col">
           {[...links, ...(user?.role === 'ADMIN' ? adminLinks : [])].map(({ to, label, Icon }) => (
             <NavLink key={to} to={to} end={to === '/'}
@@ -38,4 +39,3 @@ export default function AppLayout() {
     </div>
   )
 }
-
