@@ -17,26 +17,16 @@ class CompareController {
                     CallerService.Report impact) {
     }
 
-    private final RepositorySession session;
-    private final DiffService diffs;
-    private final ChangedMethodService methods;
-    private final CallerService callers;
+    private final ComparisonService comparisons;
 
-    CompareController(RepositorySession session, DiffService diffs,
-                      ChangedMethodService methods, CallerService callers) {
-        this.session = session;
-        this.diffs = diffs;
-        this.methods = methods;
-        this.callers = callers;
+    CompareController(ComparisonService comparisons) {
+        this.comparisons = comparisons;
     }
 
     @GetMapping("/api/repositories/{id}/overview")
     Overview overview(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
             @RequestParam String base, @RequestParam String target) {
-        return session.open(UUID.fromString(jwt.getSubject()), id, base, target, (repo, name) -> {
-            var files = diffs.compare(repo, base, target);
-            var changed = methods.analyse(repo, base, target, files);
-            return new Overview(files, changed, callers.report(repo, base, target, changed));
-        });
+        var result = comparisons.compare(UUID.fromString(jwt.getSubject()), id, base, target);
+        return new Overview(result.files(), result.methods(), result.impact());
     }
 }
