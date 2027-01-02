@@ -8,6 +8,7 @@ affected, how risky the change looks and which existing tests to run.
 ## Features
 
 - Accounts with JWT access tokens, rotating refresh tokens and admin/developer roles
+- Optional Google sign-in, and password reset by email link
 - GitHub App connection with encrypted tokens
 - Commit comparison with per-file differences (JGit)
 - Detection of added, modified and deleted Java methods (JavaParser)
@@ -89,7 +90,7 @@ API documentation: http://localhost:8080/swagger-ui/index.html
 
 Run `powershell -ExecutionPolicy Bypass -File .\scripts\build-release.ps1`, then from `backend`:
 
-    java -Xmx512m -jar target\codescope-backend-0.0.1-SNAPSHOT.jar --app.github.redirect-uri=http://localhost:8080/github/callback
+    java -Xmx512m -jar target\codescope-backend-0.0.1-SNAPSHOT.jar --app.github.redirect-uri=http://localhost:8080/github/callback --app.public-url=http://localhost:8080
 
 Add that callback URL to the GitHub App, then open http://localhost:8080.
 
@@ -108,4 +109,3 @@ Add that callback URL to the GitHub App, then open http://localhost:8080.
 ## Progress
 
 See [PROGRESS.md](PROGRESS.md) and [design decisions](docs/adr/0001-core-choices.md).
-
