@@ -1,11 +1,15 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { api } from '../../lib/api'
 
+// Remembered while the app is open, so switching tabs cannot save the same thing twice.
+const savedAnalyses = new Map<string, string>()
+
 export default function SaveAnalysisButton({ id, base, target }: { id: string; base: string; target: string }) {
+  const key = `${id}:${base}:${target}`
+  const [savedId, setSavedId] = useState(savedAnalyses.get(key))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const navigate = useNavigate()
 
   async function save() {
     setBusy(true)
@@ -13,11 +17,22 @@ export default function SaveAnalysisButton({ id, base, target }: { id: string; b
     try {
       const res = await api.post<{ summary: { id: string } }>('/api/analysis',
         { repositoryId: id, base, target }, { timeout: 120000 })
-      navigate(`/analysis/${res.data.summary.id}`)
+      savedAnalyses.set(key, res.data.summary.id)
+      setSavedId(res.data.summary.id)
     } catch {
       setError('Could not save the analysis.')
+    } finally {
       setBusy(false)
     }
+  }
+
+  if (savedId) {
+    return (
+      <p role="status" className="mt-3 text-green-400">
+        Analysis saved successfully.{' '}
+        <Link to={`/analysis/${savedId}`} className="text-blue-400 underline">View recommended tests</Link>
+      </p>
+    )
   }
 
   return (

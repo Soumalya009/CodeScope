@@ -4,6 +4,8 @@ import SaveAnalysisButton from '../analysis/SaveAnalysisButton'
 import CallersView from './CallersView'
 import type { Report } from './CallersView'
 import PatchView from './PatchView'
+import RiskSummary from './RiskSummary'
+import type { Risk } from './RiskSummary'
 
 type FileChange = {
   changeType: string; path: string; oldPath: string | null
@@ -15,7 +17,7 @@ type FileMethods = {
   methods: { changeType: string; type: string; signature: string }[]
 }
 
-type Overview = { files: FileChange[]; methods: FileMethods[]; impact: Report }
+type Overview = { files: FileChange[]; methods: FileMethods[]; impact: Report; risk?: Risk }
 
 const TABS = ['Summary', 'Impact', 'Files'] as const
 
@@ -62,6 +64,7 @@ export default function CompareView({ id, base, target }: { id: string; base: st
 
           {tab === 'Summary' && (
             <div role="tabpanel">
+              {result.risk && <RiskSummary risk={result.risk} />}
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 {[
                   ['Files changed', result.files.length],
@@ -75,7 +78,7 @@ export default function CompareView({ id, base, target }: { id: string; base: st
                 ))}
               </div>
               <p className="mt-3 text-sm text-slate-400">
-                Save the analysis to get a risk score and recommended tests.
+                Save the analysis to get recommended tests and keep this result.
               </p>
               <SaveAnalysisButton id={id} base={base} target={target} />
             </div>

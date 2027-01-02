@@ -3,6 +3,7 @@ package com.codescope.github;
 import com.codescope.diff.DiffService;
 import com.codescope.parsing.CallerService;
 import com.codescope.parsing.ChangedMethodService;
+import com.codescope.risk.RiskEngine;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -14,19 +15,25 @@ class CompareController {
 
     record Overview(List<DiffService.FileChange> files,
                     List<ChangedMethodService.FileMethods> methods,
-                    CallerService.Report impact) {
+                    CallerService.Report impact,
+                    RiskEngine.Result risk) {
     }
 
     private final ComparisonService comparisons;
+    private final RiskEngine riskEngine;
 
-    CompareController(ComparisonService comparisons) {
+    CompareController(ComparisonService comparisons, RiskEngine riskEngine) {
         this.comparisons = comparisons;
+        this.riskEngine = riskEngine;
     }
 
     @GetMapping("/api/repositories/{id}/overview")
     Overview overview(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
             @RequestParam String base, @RequestParam String target) {
         var result = comparisons.compare(UUID.fromString(jwt.getSubject()), id, base, target);
-        return new Overview(result.files(), result.methods(), result.impact());
+        var reach = result.impact().impacts().stream()
+                .map(i -> new RiskEngine.Reach(i.method(), i.distance())).toList();
+        return new Overview(result.files(), result.methods(), result.impact(),
+                riskEngine.assess(result.files(), result.methods(), reach));
     }
 }
