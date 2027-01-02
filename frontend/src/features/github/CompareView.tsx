@@ -17,10 +17,13 @@ type FileMethods = {
 
 type Overview = { files: FileChange[]; methods: FileMethods[]; impact: Report }
 
+const TABS = ['Summary', 'Impact', 'Files'] as const
+
 export default function CompareView({ id, base, target }: { id: string; base: string; target: string }) {
   const [result, setResult] = useState<Overview | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [tab, setTab] = useState<(typeof TABS)[number]>('Summary')
 
   async function compare() {
     setBusy(true)
@@ -47,42 +50,75 @@ export default function CompareView({ id, base, target }: { id: string; base: st
       {error && <p role="alert" className="mt-2 text-red-400">{error}</p>}
       {result && (
         <>
-          <p className="mt-3 text-slate-400">
-            {result.files.length} files changed,{' '}
-            <span className="text-green-400">+{result.files.reduce((n, f) => n + f.additions, 0)}</span>{' '}
-            <span className="text-red-400">-{result.files.reduce((n, f) => n + f.deletions, 0)}</span>
-          </p>
-          <div className="mt-3 rounded-md border border-slate-800 bg-slate-900 p-3 text-sm">
-            <h2 className="font-semibold text-cyan-400">Changed Java code</h2>
-            {result.methods.length === 0 && <p className="text-slate-400">No Java code changed.</p>}
-            {result.methods.map((file) => (
-              <div key={file.path} className="mt-2">
-                <p className="break-all text-slate-400">{file.path}</p>
-                {!file.parsed && <p className="text-red-400">Could not read this file.</p>}
-                {file.methods.map((m) => (
-                  <p key={m.type + m.signature} className="break-all">
-                    <span className="text-blue-400">{m.changeType}</span> {m.type}.{m.signature}
-                  </p>
-                ))}
-              </div>
+          <div role="tablist" className="mt-4 flex gap-1 rounded-full bg-slate-950 p-1">
+            {TABS.map((name) => (
+              <button key={name} role="tab" aria-selected={tab === name} onClick={() => setTab(name)}
+                className={`flex-1 rounded-full px-4 py-2 text-sm ${
+                  tab === name ? 'bg-cyan-400 font-semibold text-slate-950' : 'text-slate-300'}`}>
+                {name}
+              </button>
             ))}
           </div>
-          <CallersView report={result.impact} />
-          <SaveAnalysisButton id={id} base={base} target={target} />
-          <h2 className="mt-4 font-semibold">Files</h2>
-          {result.files.map((f) => (
-            <details key={f.path} className="mt-2 rounded-md border border-slate-800 bg-slate-900">
-              <summary className="cursor-pointer p-3 text-sm">
-                <span className="text-blue-400">{f.changeType}</span>{' '}
-                {f.oldPath ? `${f.oldPath} -> ` : ''}{f.path}{' '}
-                <span className="text-green-400">+{f.additions}</span>{' '}
-                <span className="text-red-400">-{f.deletions}</span>
-              </summary>
-              {f.patchOmitted
-                ? <p className="p-3 text-sm text-slate-400">This change is too large to show.</p>
-                : <PatchView patch={f.patch ?? ''} />}
-            </details>
-          ))}
+
+          {tab === 'Summary' && (
+            <div role="tabpanel">
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                {[
+                  ['Files changed', result.files.length],
+                  ['Lines added / removed', `+${result.files.reduce((n, f) => n + f.additions, 0)} / -${result.files.reduce((n, f) => n + f.deletions, 0)}`],
+                  ['Methods affected', result.impact.impacts.length],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-xl bg-slate-900 p-4 ring-1 ring-slate-800">
+                    <p className="text-sm text-slate-400">{label}</p>
+                    <p className="text-2xl font-semibold">{value}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-sm text-slate-400">
+                Save the analysis to get a risk score and recommended tests.
+              </p>
+              <SaveAnalysisButton id={id} base={base} target={target} />
+            </div>
+          )}
+
+          {tab === 'Impact' && (
+            <div role="tabpanel">
+              <CallersView report={result.impact} />
+              <div className="mt-3 rounded-md border border-slate-800 bg-slate-900 p-3 text-sm">
+                <h2 className="font-semibold text-cyan-400">Changed Java code</h2>
+                {result.methods.length === 0 && <p className="text-slate-400">No Java code changed.</p>}
+                {result.methods.map((file) => (
+                  <div key={file.path} className="mt-2">
+                    <p className="break-all text-slate-400">{file.path}</p>
+                    {!file.parsed && <p className="text-red-400">Could not read this file.</p>}
+                    {file.methods.map((m) => (
+                      <p key={m.type + m.signature} className="break-all">
+                        <span className="text-blue-400">{m.changeType}</span> {m.type}.{m.signature}
+                      </p>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'Files' && (
+            <div role="tabpanel">
+              {result.files.map((f) => (
+                <details key={f.path} className="mt-2 rounded-md border border-slate-800 bg-slate-900">
+                  <summary className="cursor-pointer p-3 text-sm">
+                    <span className="text-blue-400">{f.changeType}</span>{' '}
+                    {f.oldPath ? `${f.oldPath} -> ` : ''}{f.path}{' '}
+                    <span className="text-green-400">+{f.additions}</span>{' '}
+                    <span className="text-red-400">-{f.deletions}</span>
+                  </summary>
+                  {f.patchOmitted
+                    ? <p className="p-3 text-sm text-slate-400">This change is too large to show.</p>
+                    : <PatchView patch={f.patch ?? ''} />}
+                </details>
+              ))}
+            </div>
+          )}
         </>
       )}
     </section>
