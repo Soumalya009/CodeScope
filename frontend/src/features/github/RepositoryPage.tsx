@@ -12,6 +12,10 @@ const PAGE_SIZE = 20
 type Repo = { fullName: string; defaultBranch: string }
 type Commit = { sha: string; commit: { message: string; author: { name: string; date: string } } }
 
+function title(c: Commit) {
+  return c.commit.message.split('\n')[0]
+}
+
 export default function RepositoryPage() {
   const { id } = useParams()
   const { user, loading } = useAuth()
@@ -78,6 +82,13 @@ export default function RepositoryPage() {
     }
   }
 
+  const oldAt = commits?.findIndex((c) => c.sha === base) ?? -1
+  const newAt = commits?.findIndex((c) => c.sha === target) ?? -1
+  const oldCommit = commits?.[oldAt]
+  const newCommit = commits?.[newAt]
+  // The list is newest first, so a smaller position means a newer commit.
+  const reversed = oldAt >= 0 && newAt >= 0 && oldAt < newAt
+
   if (loading) return <Loader />
   if (!user) return <Navigate to="/login" replace />
 
@@ -96,24 +107,59 @@ export default function RepositoryPage() {
         </select>
       </label>
       {!commits && !error && <p className="mt-4 text-slate-400">Loading commits...</p>}
-      <p className="mt-4 text-sm text-slate-400">Pick an Old and a New commit, then compare.</p>
-      {base && target && base !== target && (
+      <div className="sticky top-0 z-10 mt-4 rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800">
+        <div className="flex flex-wrap items-center gap-3">
+          {[
+            { label: 'Old', commit: oldCommit, clear: () => setBase(''), colour: 'text-blue-400' },
+            { label: 'New', commit: newCommit, clear: () => setTarget(''), colour: 'text-cyan-400' },
+          ].map((slot) => (
+            <div key={slot.label} className="min-w-0 flex-1 basis-52 rounded-xl bg-slate-950 px-3 py-2">
+              <p className={`text-xs font-semibold ${slot.colour}`}>{slot.label} version</p>
+              {slot.commit ? (
+                <p className="flex items-center justify-between gap-2 text-sm">
+                  <span className="truncate">{title(slot.commit)}</span>
+                  <button onClick={slot.clear} aria-label={`Clear ${slot.label}`} className="text-slate-400">&times;</button>
+                </p>
+              ) : (
+                <p className="text-sm text-slate-400">Choose from the list</p>
+              )}
+            </div>
+          ))}
+        </div>
+        {reversed && (
+          <p className="mt-3 text-sm text-orange-400">
+            Old is newer than New.{' '}
+            <button onClick={() => { setBase(target); setTarget(base) }} className="underline">Swap them</button>
+          </p>
+        )}
+      </div>
+      {base && target && (
         <CompareView key={base + target} id={id!} base={base} target={target} />
       )}
       <ul className="mt-4 space-y-2">
         {commits?.map((c) => (
-          <li key={c.sha} className="rounded-md border border-slate-800 bg-slate-900 p-3">
-            <div className="float-right space-x-3 text-sm">
-              <label><input type="radio" name="base" checked={base === c.sha}
-                onChange={() => setBase(c.sha)} /> Old</label>
-              <label><input type="radio" name="target" checked={target === c.sha}
-                onChange={() => setTarget(c.sha)} /> New</label>
+          <li key={c.sha}
+            className={`flex flex-wrap items-center gap-3 rounded-xl bg-slate-900 p-3 ring-1 ${
+              c.sha === base ? 'ring-2 ring-blue-400' : c.sha === target ? 'ring-2 ring-cyan-400' : 'ring-slate-800'}`}>
+            <div className="min-w-0 flex-1 basis-60">
+              <p className="truncate">{title(c)}</p>
+              <p className="text-sm text-slate-400">
+                <code>{c.sha.slice(0, 7)}</code> - {c.commit.author.name} -{' '}
+                {new Date(c.commit.author.date).toLocaleString()}
+              </p>
             </div>
-            <p>{c.commit.message.split('\n')[0]}</p>
-            <p className="text-sm text-slate-400">
-              <code>{c.sha.slice(0, 7)}</code> - {c.commit.author.name} -{' '}
-              {new Date(c.commit.author.date).toLocaleString()}
-            </p>
+            <div className="flex gap-1 rounded-full bg-slate-950 p-1 text-sm">
+              <button aria-pressed={c.sha === base}
+                onClick={() => { setBase(c.sha); if (target === c.sha) setTarget('') }}
+                className={`rounded-full px-4 py-1 ${c.sha === base ? 'bg-blue-400 font-semibold text-slate-950' : 'text-slate-300'}`}>
+                Old
+              </button>
+              <button aria-pressed={c.sha === target}
+                onClick={() => { setTarget(c.sha); if (base === c.sha) setBase('') }}
+                className={`rounded-full px-4 py-1 ${c.sha === target ? 'bg-cyan-400 font-semibold text-slate-950' : 'text-slate-300'}`}>
+                New
+              </button>
+            </div>
           </li>
         ))}
       </ul>
